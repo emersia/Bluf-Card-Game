@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bullshit (Bluff) Card Game</title>
+  <meta name="theme-color" content="#1a3d24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bullshit" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="theme-felt deck-illustrated">
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <div id="setup-screen">
+    <div id="setup-panel" class="panel">
+      <h1>BULLSHIT</h1>
+      <p class="subtitle">
+        Shed your cards by lying about them. Get caught &mdash; or make a bad call &mdash;
+        and eat the whole pile. First to empty their hand wins.
+      </p>
+
+      <div class="field">
+        <div class="field-label"><span>Player profile</span></div>
+        <button type="button" id="setup-profile-btn" class="profile-picker-btn">
+          <span class="profile-chip">
+            <span id="setup-profile-avatar" class="avatar-dot">♠</span>
+            <span id="setup-profile-name">Player 1</span>
+          </span>
+          <span id="setup-profile-summary" class="profile-picker-hint">Manage &#9656;</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          <span>Computer opponents</span>
+          <span class="value" id="opp-value">3</span>
+        </div>
+        <input type="range" id="opp-slider" min="2" max="5" value="3" />
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          <span>Game speed</span>
+          <span class="value" id="speed-value">Normal</span>
+        </div>
+        <input type="range" id="speed-slider" min="1" max="5" value="3" />
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Highlight my playable cards</span></div>
+        <div class="theme-row">
+          <button type="button" class="hl-btn active" data-hl="1">On</button>
+          <button type="button" class="hl-btn" data-hl="0">Off</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Theme</span></div>
+        <div class="theme-row">
+          <button type="button" class="theme-btn active" data-theme="felt">Casino Felt</button>
+          <button type="button" class="theme-btn" data-theme="minimal">Minimalist</button>
+          <button type="button" class="theme-btn" data-theme="retro">Retro</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Card deck</span></div>
+        <button type="button" id="deck-picker-btn" class="deck-picker-btn">
+          <span id="deck-picker-label">Classic Illustrated</span>
+          <span class="deck-picker-hint">Change &#9656;</span>
+        </button>
+      </div>
+
+      <button id="deal-btn" type="button">DEAL</button>
+      <div class="setup-secondary-row">
+        <button type="button" id="setup-leaderboard-btn" class="setup-link-btn">Leaderboard &amp; Stats</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="game-screen" hidden>
+    <div id="table-top">
+      <span class="turn-info" id="turn-info"></span>
+      <div class="table-top-actions">
+        <button type="button" class="action ghost compact-btn" id="game-profile-btn">
+          <span id="game-profile-avatar" class="avatar-dot avatar-xs">♠</span>
+          <span id="game-profile-name">Player 1</span>
+        </button>
+        <button type="button" class="action ghost compact-btn" id="game-leaderboard-btn">RANKS</button>
+        <button type="button" class="action ghost" id="quit-btn">GAME SETUP</button>
+      </div>
+    </div>
+    <div id="game-title-banner">BULLSHIT</div>
+
+    <div id="opponents-row"></div>
+
+    <div id="mid-row">
+      <div id="center-area">
+        <div id="required-rank"></div>
+        <div id="pile-wrap">
+          <div class="discard-stack" id="discard-stack"></div>
+          <div class="pile-label" id="pile-count"></div>
+        </div>
+        <div id="claim-label">&nbsp;</div>
+        <div id="reveal-area"></div>
+        <div id="challenge-ui"></div>
+      </div>
+    </div>
+
+    <div id="status-line">&nbsp;</div>
+    <div id="control-bar"></div>
+
+    <div id="player-area">
+      <div id="player-info">
+        <div id="player-upcoming">
+          <span class="label">YOUR NEXT RANKS</span>
+          <span id="player-upcoming-val">&mdash;</span>
+        </div>
+        <div id="player-count">
+          <span class="label">CARDS IN HAND</span>
+          <span id="player-count-val">&mdash;</span>
+        </div>
+      </div>
+      <div id="player-hand"></div>
+      <div class="player-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER OVERLAY ============ -->
+  <div id="game-over-overlay" class="overlay" hidden>
+    <div class="overlay-panel" id="game-over-panel">
+      <h2>Game Over</h2>
+      <div class="winner" id="winner-name"></div>
+      <div class="flavor" id="winner-flavor"></div>
+      <div id="match-summary" class="match-summary" hidden></div>
+      <div class="overlay-actions">
+        <button type="button" id="rematch-btn">Rematch</button>
+        <button type="button" id="gameover-stats-btn" class="secondary">Stats</button>
+        <button type="button" id="new-game-btn" class="secondary">New Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RULES ============ -->
+  <button id="rules-btn" type="button">RULES</button>
+  <div id="rules-modal" class="overlay" hidden>
+    <div class="overlay-panel" id="rules-panel">
+      <h2>How to Play Bullshit</h2>
+      <div class="rules-content">
+        <section>
+          <h3>Goal</h3>
+          <p>
+            Be the <strong>first to get rid of all your cards</strong>. The whole deck is dealt out;
+            on your turn you must ditch cards into the center pile &mdash; but you have to lie about
+            them if you don't have the right rank.
+          </p>
+        </section>
+        <section>
+          <h3>Your Turn</h3>
+          <ul>
+            <li>The required rank climbs each turn: <strong>A, 2, 3, &hellip; K, then back to A</strong>.</li>
+            <li>Place <strong>1&ndash;4 cards face-down</strong> and claim they are that rank &mdash; e.g. &ldquo;two Kings&rdquo;.</li>
+            <li>They don't have to actually <em>be</em> that rank. If you don't hold it, you <strong>must bluff</strong>.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Calling Bullshit</h3>
+          <ul>
+            <li>After any play, anyone else can hit <strong>BULLSHIT!</strong> during the challenge window.</li>
+            <li>The played cards are revealed. If it <strong>was</strong> a lie, the player who played picks up the entire pile. If it <strong>wasn't</strong>, the challenger picks it all up.</li>
+            <li>Only the most recent play can be challenged, and only those cards are revealed.</li>
+          </ul>
+          <div class="rules-example">
+            Turn order and the required rank always advance by one, no matter who challenges or who eats the pile.
+            You can't call Bullshit on your own play.
+          </div>
+        </section>
+        <section>
+          <h3>Winning</h3>
+          <p>
+            Play your last card and survive the challenge window and you win. But beware &mdash;
+            if you're caught bluffing on your final play, you scoop the whole pile and you're right back in it.
+          </p>
+        </section>
+      </div>
+      <div class="overlay-actions">
+        <button type="button" id="rules-close-btn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROFILE & STATS MODAL ============ -->
+  <div id="profile-modal" class="overlay" hidden>
+    <div class="overlay-panel modal-wide" id="profile-modal-panel">
+      <div class="modal-header">
+        <h2>Player Profiles &amp; Stats</h2>
+        <button type="button" id="profile-close-btn">Done</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-layout">
+          <section class="profile-sidebar">
+            <div class="section-title">Switch Profile</div>
+            <div id="profile-list" class="profile-list"></div>
+
+            <form id="profile-create-form" class="profile-create-form" autocomplete="off">
+              <div class="section-title">New Profile</div>
+              <input type="text" id="new-profile-name" maxlength="24" placeholder="Enter name…" required />
+              <div id="new-avatar-picker" class="swatch-row" aria-label="Choose avatar"></div>
+              <div id="new-color-picker" class="swatch-row" aria-label="Choose badge color"></div>
+              <button type="submit" class="action full-btn">Create Profile</button>
+            </form>
+          </section>
+
+          <section class="profile-detail">
+            <div class="active-profile-banner" id="active-profile-banner"></div>
+            <div class="stats-grid" id="profile-stats-grid"></div>
+            <div class="profile-danger-row">
+              <button type="button" class="action ghost compact-btn" id="profile-edit-btn">Rename / Style</button>
+              <button type="button" class="action ghost compact-btn" id="profile-reset-btn">Reset Stats</button>
+              <button type="button" class="action ghost compact-btn danger-outline" id="profile-delete-btn">Delete Profile</button>
+            </div>
+            <form id="profile-edit-form" class="profile-edit-form" hidden autocomplete="off">
+              <input type="text" id="edit-profile-name" maxlength="24" placeholder="Profile name" required />
+              <div id="edit-avatar-picker" class="swatch-row"></div>
+              <div id="edit-color-picker" class="swatch-row"></div>
+              <div class="profile-edit-actions">
+                <button type="submit" class="action compact-btn">Save Changes</button>
+                <button type="button" id="profile-edit-cancel" class="action ghost compact-btn">Cancel</button>
+              </div>
+            </form>
+
+            <div class="section-title history-title">Recent Matches</div>
+            <div id="match-history-wrap" class="table-scroll"></div>
+          </section>
+        </div>
+        <div class="profile-storage-footer">
+          <span class="storage-note">All profiles, stats, and cached offline files are stored locally in your browser.</span>
+          <button type="button" id="clear-all-data-btn" class="action ghost compact-btn danger-outline">Clear All Local Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LEADERBOARD MODAL ============ -->
+  <div id="leaderboard-modal" class="overlay" hidden>
+    <div class="overlay-panel modal-wide" id="leaderboard-modal-panel">
+      <div class="modal-header">
+        <h2>Leaderboard</h2>
+        <button type="button" id="leaderboard-close-btn">Done</button>
+      </div>
+      <div class="modal-body">
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-tab="overall">Overall Rankings</button>
+          <button type="button" class="lb-tab" data-tab="bluff">Bluff Master</button>
+          <button type="button" class="lb-tab" data-tab="detector">Lie Detector</button>
+        </div>
+        <div class="lb-controls">
+          <div id="lb-sort-wrap" class="lb-sort-wrap">
+            <span class="lb-sort-label">Sort by:</span>
+            <button type="button" class="lb-sort-btn active" data-sort="wins">Wins</button>
+            <button type="button" class="lb-sort-btn" data-sort="winRate">Win Rate</button>
+            <button type="button" class="lb-sort-btn" data-sort="bestStreak">Best Streak</button>
+          </div>
+          <label class="lb-toggle">
+            <input type="checkbox" id="lb-include-ai" checked />
+            <span>Include AI opponents</span>
+          </label>
+        </div>
+        <div id="leaderboard-table-wrap" class="table-scroll"></div>
+        <div class="lb-footer-row">
+          <button type="button" id="lb-open-profiles-btn" class="action ghost compact-btn">Manage Profiles</button>
+          <button type="button" id="lb-clear-ai-btn" class="action ghost compact-btn">Clear AI Records</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DECK PICKER ============ -->
+  <div id="deck-modal" class="overlay" hidden>
+    <div class="overlay-panel" id="deck-modal-panel">
+      <div class="deck-modal-header">
+        <h2>Choose Card Deck</h2>
+        <button type="button" id="deck-close-btn">Done</button>
+      </div>
+      <div id="deck-options"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Classic non-module scripts so index.html works directly via file:// -->
+  <script src="js/constants.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/deck-art.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

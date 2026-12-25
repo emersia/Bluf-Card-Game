@@ -1,0 +1,395 @@
+(function (root) {
+  'use strict';
+
+  const BG = (root.BullshitGame = root.BullshitGame || {});
+  const { SPEED_LABELS, SUITS, RANKS } = BG.constants;
+  const { nextRank, buildDeck, claimText } = BG.utils;
+  const { el } = BG.ui;
+
+  function setupWiring() {
+    const oppSlider = el('opp-slider');
+    const oppValue = el('opp-value');
+    const speedSlider = el('speed-slider');
+    const speedValue = el('speed-value');
+
+    oppSlider.addEventListener('input', () => {
+      oppValue.textContent = oppSlider.value;
+    });
+    speedSlider.addEventListener('input', () => {
+      speedValue.textContent = SPEED_LABELS[Number(speedSlider.value) - 1];
+    });
+
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => BG.ui.setTheme(btn.dataset.theme, true));
+    });
+
+    document.querySelectorAll('.hl-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hl-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        BG.state.config.highlightMatches = btn.dataset.hl === '1';
+      });
+    });
+
+    el('deal-btn').addEventListener('click', () => {
+      BG.engine.initGame({
+        numOpponents: parseInt(oppSlider.value, 10),
+        aiSpeed: parseInt(speedSlider.value, 10),
+        highlightMatches: BG.state.config.highlightMatches,
+        theme: BG.state.config.theme,
+        deckKey: BG.state.config.deckKey,
+      });
+    });
+
+    const deckModal = el('deck-modal');
+    el('deck-picker-btn').addEventListener('click', () => {
+      BG.ui.renderDeckModal();
+      deckModal.hidden = false;
+    });
+    el('deck-close-btn').addEventListener('click', () => {
+      deckModal.hidden = true;
+    });
+    deckModal.addEventListener('click', (e) => {
+      if (e.target === deckModal) deckModal.hidden = true;
+    });
+
+    const rulesModal = el('rules-modal');
+    const profileModal = el('profile-modal');
+    const leaderboardModal = el('leaderboard-modal');
+
+    const syncPause = () => {
+      const anyBlockingOpen =
+        !rulesModal.hidden || !profileModal.hidden || !leaderboardModal.hidden;
+      if (anyBlockingOpen) BG.engine.pauseGame();
+      else BG.engine.resumeGame();
+    };
+
+    const openRules = () => {
+      rulesModal.hidden = false;
+      syncPause();
+    };
+    const closeRules = () => {
+      if (rulesModal.hidden) return;
+      rulesModal.hidden = true;
+      syncPause();
+    };
+    el('rules-btn').addEventListener('click', openRules);
+    el('rules-close-btn').addEventListener('click', closeRules);
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) closeRules();
+    });
+
+    const openProfileModal = () => {
+      if (el('profile-edit-form')) el('profile-edit-form').hidden = true;
+      BG.ui.renderProfileModal();
+      profileModal.hidden = false;
+      syncPause();
+    };
+    const closeProfileModal = () => {
+      if (profileModal.hidden) return;
+      profileModal.hidden = true;
+      syncPause();
+    };
+    el('setup-profile-btn').addEventListener('click', openProfileModal);
+    el('game-profile-btn').addEventListener('click', openProfileModal);
+    el('profile-close-btn').addEventListener('click', closeProfileModal);
+    profileModal.addEventListener('click', (e) => {
+      if (e.target === profileModal) closeProfileModal();
+    });
+
+    const openLeaderboardModal = () => {
+      BG.ui.renderLeaderboardModal();
+      leaderboardModal.hidden = false;
+      syncPause();
+    };
+    const closeLeaderboardModal = () => {
+      if (leaderboardModal.hidden) return;
+      leaderboardModal.hidden = true;
+      syncPause();
+    };
+    el('setup-leaderboard-btn').addEventListener('click', openLeaderboardModal);
+    el('game-leaderboard-btn').addEventListener('click', openLeaderboardModal);
+    el('leaderboard-close-btn').addEventListener('click', closeLeaderboardModal);
+    leaderboardModal.addEventListener('click', (e) => {
+      if (e.target === leaderboardModal) closeLeaderboardModal();
+    });
+    el('gameover-stats-btn').addEventListener('click', openProfileModal);
+    el('lb-open-profiles-btn').addEventListener('click', () => {
+      leaderboardModal.hidden = true;
+      openProfileModal();
+    });
+
+    // Profile create form
+    el('profile-create-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = el('new-profile-name');
+      const res = BG.stats.createAndSelectProfile(
+        input.value,
+        BG.ui.modalUiState.newAvatar,
+        BG.ui.modalUiState.newColor
+      );
+      if (res.error) {
+        BG.ui.toast(res.error);
+        return;
+      }
+      input.value = '';
+      BG.ui.renderProfileBadges();
+      BG.ui.renderProfileModal();
+    });
+
+    // Profile rename / restyle
+    el('profile-edit-btn').addEventListener('click', () => {
+      const active = BG.stats.getActiveProfile();
+      el('edit-profile-name').value = active.name;
+      BG.ui.modalUiState.editAvatar = active.avatar;
+      BG.ui.modalUiState.editColor = active.color;
+      el('profile-edit-form').hidden = false;
+      BG.ui.renderProfileModal();
+    });
+    el('profile-edit-cancel').addEventListener('click', () => {
+      el('profile-edit-form').hidden = true;
+    });
+    el('profile-edit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const active = BG.stats.getActiveProfile();
+      const res = BG.stats.updateProfile(active.id, {
+        name: el('edit-profile-name').value,
+        avatar: BG.ui.modalUiState.editAvatar,
+        color: BG.ui.modalUiState.editColor,
+      });
+      if (res.error) {
+        BG.ui.toast(res.error);
+        return;
+      }
+      el('profile-edit-form').hidden = true;
+      BG.ui.renderProfileBadges();
+      BG.ui.renderProfileModal();
+    });
+
+    // Reset stats / Delete profile with confirmation
+    el('profile-reset-btn').addEventListener('click', () => {
+      const active = BG.stats.getActiveProfile();
+      if (window.confirm(`Reset all stats and match history for "${active.name}"?`)) {
+        BG.stats.resetProfileStats(active.id);
+        BG.ui.renderProfileBadges();
+        BG.ui.renderProfileModal();
+      }
+    });
+    el('profile-delete-btn').addEventListener('click', () => {
+      const active = BG.stats.getActiveProfile();
+      const count = BG.stats.listProfiles().length;
+      const msg =
+        count <= 1
+          ? `Delete "${active.name}"? A fresh default profile will be created.`
+          : `Permanently delete profile "${active.name}" and all its stats?`;
+      if (window.confirm(msg)) {
+        BG.stats.deleteProfile(active.id);
+        el('profile-edit-form').hidden = true;
+        BG.ui.renderProfileBadges();
+        BG.ui.renderProfileModal();
+      }
+    });
+
+    // Clear all local storage, Cache Storage, and Service Workers
+    const clearAllBtn = el('clear-all-data-btn');
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener('click', () => clearAllLocalData());
+    }
+
+    // Leaderboard tabs, sort, AI toggle, clear AI
+    document.querySelectorAll('.lb-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        BG.ui.modalUiState.lbTab = btn.dataset.tab;
+        BG.ui.renderLeaderboardModal();
+      });
+    });
+    document.querySelectorAll('.lb-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        BG.ui.modalUiState.lbSort = btn.dataset.sort;
+        BG.ui.renderLeaderboardModal();
+      });
+    });
+    el('lb-include-ai').addEventListener('change', (e) => {
+      BG.ui.modalUiState.lbIncludeAi = !!e.target.checked;
+      BG.ui.renderLeaderboardModal();
+    });
+    el('lb-clear-ai-btn').addEventListener('click', () => {
+      if (window.confirm('Clear recorded stats for all AI opponents?')) {
+        BG.stats.clearAiOpponents();
+        BG.ui.renderLeaderboardModal();
+      }
+    });
+
+    el('rematch-btn').addEventListener('click', () => {
+      BG.ui.hideGameOver();
+      BG.engine.initGame(BG.state.config);
+    });
+    el('new-game-btn').addEventListener('click', () => {
+      BG.ui.hideGameOver();
+      BG.engine.quitToSetup();
+    });
+    el('quit-btn').addEventListener('click', () => {
+      if (window.confirm('Quit this game and return to setup?')) {
+        BG.engine.quitToSetup();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!rulesModal.hidden) closeRules();
+        else if (!profileModal.hidden) closeProfileModal();
+        else if (!leaderboardModal.hidden) closeLeaderboardModal();
+        else if (!deckModal.hidden) deckModal.hidden = true;
+      }
+    });
+
+    let resizeTO;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTO);
+      resizeTO = window.setTimeout(() => {
+        if (BG.state.phase !== 'setup') BG.ui.renderPlayer();
+      }, 120);
+    });
+  }
+
+  /* Optional self-test: open index.html?test=1 and check console. */
+  function runSelfTests() {
+    let pass = 0;
+    let fail = 0;
+    const check = (name, cond) => {
+      if (cond) pass++;
+      else {
+        fail++;
+        console.error('FAIL:', name);
+      }
+    };
+
+    check('A -> 2', nextRank('A') === '2');
+    check('10 -> J', nextRank('10') === 'J');
+    check('K -> A wrap', nextRank('K') === 'A');
+
+    const lieOutcome = (cards, claimed) => cards.some((c) => c.rank !== claimed);
+    check(
+      'all-match = truth',
+      lieOutcome([{ rank: 'K', suit: 'S' }, { rank: 'K', suit: 'H' }], 'K') === false
+    );
+    check(
+      'one-off = bluff',
+      lieOutcome([{ rank: 'K', suit: 'S' }, { rank: '2', suit: 'H' }], 'K') === true
+    );
+    check('claimText 1', claimText(1, 'A') === 'one Ace');
+    check('claimText 2', claimText(2, 'K') === 'two Kings');
+
+    const full = buildDeck();
+    check('deck is 52 cards', full.length === 52);
+    check('deck has 4 aces', full.filter((c) => c.rank === 'A').length === 4);
+
+    const isValidCardUrl = (u) =>
+      typeof u === 'string' &&
+      (u.startsWith('data:image/svg+xml') || /^assets\/cards\/.+\.svg$/.test(u));
+    for (const deck of BG.decks.DECKS) {
+      check(`deck ${deck.key} back SVG`, isValidCardUrl(deck.backUrl));
+      let allFacesOk = true;
+      for (const s of SUITS) {
+        for (const r of RANKS) {
+          if (!isValidCardUrl(deck.faceUrl({ rank: r, suit: s }))) {
+            allFacesOk = false;
+          }
+        }
+      }
+      check(`deck ${deck.key} 52 face SVGs`, allFacesOk);
+    }
+
+    // Confirm AI picks singletons furthest ahead when forced to bluff.
+    const mockPlayer = {
+      hand: [
+        { rank: '2', suit: 'S' },
+        { rank: '2', suit: 'H' },
+        { rank: '8', suit: 'D' },
+        { rank: 'K', suit: 'C' },
+      ],
+    };
+    const dumped = BG.ai.pickDumpCards(mockPlayer, 'A', 1, []);
+    check('pickDumpCards prefers furthest singleton (K)', dumped.length === 1 && dumped[0].rank === 'K');
+
+    // Confirm PauseableScheduler holds callbacks while paused.
+    let fired = false;
+    BG.engine.scheduler.pause();
+    const h = BG.engine.scheduler.schedule(() => { fired = true; }, 10);
+    check('scheduler starts paused', BG.engine.scheduler.isPaused === true);
+    h.cancel();
+    BG.engine.scheduler.resume();
+    check('cancelled paused timer did not fire', fired === false);
+
+    console.log(`Bullshit self-tests: ${pass} passed, ${fail} failed.`);
+    return { pass, fail };
+  }
+
+  async function clearAllLocalData() {
+    const confirmed = window.confirm(
+      'Clear ALL local data? This will permanently delete all profiles, stats, saved theme/deck preferences, offline caches, and reload the game.'
+    );
+    if (!confirmed) return;
+
+    try {
+      window.localStorage.clear();
+    } catch (_) {
+      // Ignore storage errors in restricted contexts.
+    }
+
+    try {
+      if ('caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map((k) => window.caches.delete(k)));
+      }
+    } catch (_) {
+      // Ignore cache deletion errors.
+    }
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch (_) {
+      // Ignore service worker unregister errors.
+    }
+
+    window.location.reload();
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    const proto = window.location.protocol;
+    const host = window.location.hostname;
+    const isSecureOrigin =
+      proto === 'https:' ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '[::1]';
+    if (!isSecureOrigin) return; // Skip silently on file:// to avoid console errors.
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        // Ignore registration failures gracefully.
+      });
+    });
+  }
+
+  BG.runSelfTests = runSelfTests;
+  BG.clearAllLocalData = clearAllLocalData;
+
+  function boot() {
+    BG.ui.setTheme(BG.ui.loadSavedTheme(), false);
+    BG.ui.applyDeckForTheme(BG.state.config.theme);
+    BG.ui.renderProfileBadges();
+    setupWiring();
+    BG.ui.render();
+    registerServiceWorker();
+    if (new URLSearchParams(window.location.search).get('test') === '1') {
+      runSelfTests();
+    }
+  }
+
+  boot();
+})(window);

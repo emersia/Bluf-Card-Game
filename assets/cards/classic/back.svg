@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
+  <defs>
+    <!-- Fine diagonal crosshatch lattice -->
+    <pattern id="filigreeLattice" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#141414" />
+      <path d="M0,8 L8,0 L16,8 L8,16 Z" fill="none" stroke="#f7f5f0" stroke-width="0.9" opacity="0.52" />
+      <path d="M0,8 L8,0 L16,8 L8,16 Z" fill="none" stroke="#f7f5f0" stroke-width="0.45" transform="scale(0.55) translate(6.5,6.5)" opacity="0.4" />
+      <circle cx="8" cy="8" r="1.45" fill="#f7f5f0" opacity="0.8" />
+      <circle cx="0" cy="0" r="0.9" fill="#f7f5f0" opacity="0.65" />
+      <circle cx="16" cy="0" r="0.9" fill="#f7f5f0" opacity="0.65" />
+      <circle cx="0" cy="16" r="0.9" fill="#f7f5f0" opacity="0.65" />
+      <circle cx="16" cy="16" r="0.9" fill="#f7f5f0" opacity="0.65" />
+    </pattern>
+
+    <!-- Corner baroque scroll motif (top-left, mirrored to all 4 corners) -->
+    <g id="cornerScroll">
+      <path d="M18,18 L66,18 Q48,26 42,42 Q26,48 18,66 Z" fill="#141414" stroke="#f7f5f0" stroke-width="1.3" />
+      <path d="M22,22 L52,22 Q36,30 30,36 Q24,42 22,52 Z" fill="none" stroke="#f7f5f0" stroke-width="0.9" opacity="0.85" />
+      <circle cx="30" cy="30" r="6.5" fill="#f7f5f0" />
+      <circle cx="30" cy="30" r="4.2" fill="#141414" />
+      <path d="M30,26.8 L32.4,30 L30,33.2 L27.6,30 Z" fill="#f7f5f0" />
+      <!-- Curling filigree tendrils -->
+      <path d="M52,22 C66,22 72,34 62,40 C55,44 48,38 52,32 C54,29 59,29 59,33" fill="none" stroke="#f7f5f0" stroke-width="1.45" stroke-linecap="round" />
+      <path d="M22,52 C22,66 34,72 40,62 C44,55 38,48 32,52 C29,54 29,59 33,59" fill="none" stroke="#f7f5f0" stroke-width="1.45" stroke-linecap="round" />
+      <path d="M40,40 C50,42 56,50 50,56 C44,62 36,56 40,48" fill="none" stroke="#f7f5f0" stroke-width="1.1" stroke-linecap="round" />
+    </g>
+
+    <!-- Half-side floral crest (top, mirrored vertically) -->
+    <g id="sideCrest">
+      <path d="M90,26 Q125,8 160,26 Q142,42 125,52 Q108,42 90,26 Z" fill="#141414" stroke="#f7f5f0" stroke-width="1.4" />
+      <path d="M104,28 Q125,18 146,28 Q134,37 125,43 Q116,37 104,28 Z" fill="none" stroke="#f7f5f0" stroke-width="1" opacity="0.85" />
+      <circle cx="125" cy="29" r="5" fill="#f7f5f0" />
+      <circle cx="125" cy="29" r="2.6" fill="#141414" />
+      <path d="M74,26 C84,18 94,20 96,28 C98,35 90,39 85,35" fill="none" stroke="#f7f5f0" stroke-width="1.35" stroke-linecap="round" />
+      <path d="M176,26 C166,18 156,20 154,28 C152,35 160,39 165,35" fill="none" stroke="#f7f5f0" stroke-width="1.35" stroke-linecap="round" />
+    </g>
+
+    <!-- Radiating petal ring -->
+    <g id="petal">
+      <path d="M0,-58 C8,-44 7,-26 0,-18 C-7,-26 -8,-44 0,-58 Z" fill="#f7f5f0" opacity="0.92" />
+      <path d="M0,-50 C4,-40 4,-29 0,-23 C-4,-29 -4,-40 0,-50 Z" fill="#141414" />
+    </g>
+
+    <!-- Vertical flourish arrow -->
+    <g id="centerVane">
+      <path d="M0,-116 C12,-96 28,-88 22,-74 C16,-60 6,-62 0,-70 C-6,-62 -16,-60 -22,-74 C-28,-88 -12,-96 0,-116 Z" fill="#f7f5f0" stroke="#141414" stroke-width="1.6" />
+      <path d="M0,-104 C8,-90 16,-84 12,-76 C8,-69 3,-72 0,-78 C-3,-72 -8,-69 -12,-76 C-16,-84 -8,-90 0,-104 Z" fill="#141414" />
+      <circle cx="0" cy="-90" r="3.6" fill="#f7f5f0" />
+    </g>
+  </defs>
+
+  <!-- Crisp ivory/white rounded outer card frame -->
+  <rect x="0" y="0" width="250" height="350" rx="14" fill="#ffffff" />
+  <rect x="10" y="10" width="230" height="330" rx="9" fill="#141414" />
+
+  <!-- Outer hairline & beaded border -->
+  <rect x="15" y="15" width="220" height="320" rx="7" fill="none" stroke="#f7f5f0" stroke-width="1.8" />
+  <rect x="19" y="19" width="212" height="312" rx="5" fill="none" stroke="#f7f5f0" stroke-width="0.9" stroke-dasharray="3,3" opacity="0.82" />
+
+  <!-- Inner filigree lattice field -->
+  <rect x="23" y="23" width="204" height="304" rx="4" fill="url(#filigreeLattice)" stroke="#f7f5f0" stroke-width="1.2" />
+
+  <!-- Symmetrical inner frame arch -->
+  <rect x="33" y="33" width="184" height="284" rx="18" fill="none" stroke="#f7f5f0" stroke-width="1.8" />
+  <rect x="37" y="37" width="176" height="276" rx="15" fill="none" stroke="#141414" stroke-width="2" />
+  <rect x="39" y="39" width="172" height="272" rx="14" fill="none" stroke="#f7f5f0" stroke-width="1" opacity="0.85" />
+
+  <!-- Four corner baroque medallions -->
+  <use href="#cornerScroll" />
+  <use href="#cornerScroll" transform="translate(250,0) scale(-1,1)" />
+  <use href="#cornerScroll" transform="translate(0,350) scale(1,-1)" />
+  <use href="#cornerScroll" transform="translate(250,350) scale(-1,-1)" />
+
+  <!-- Top & bottom side crests -->
+  <use href="#sideCrest" />
+  <use href="#sideCrest" transform="translate(0,350) scale(1,-1)" />
+
+  <!-- Left & right side filigree clasps -->
+  <g transform="translate(26,175)">
+    <ellipse cx="0" cy="0" rx="8" ry="28" fill="#141414" stroke="#f7f5f0" stroke-width="1.4" />
+    <ellipse cx="0" cy="0" rx="4" ry="18" fill="none" stroke="#f7f5f0" stroke-width="0.9" />
+    <circle cx="0" cy="0" r="3" fill="#f7f5f0" />
+  </g>
+  <g transform="translate(224,175)">
+    <ellipse cx="0" cy="0" rx="8" ry="28" fill="#141414" stroke="#f7f5f0" stroke-width="1.4" />
+    <ellipse cx="0" cy="0" rx="4" ry="18" fill="none" stroke="#f7f5f0" stroke-width="0.9" />
+    <circle cx="0" cy="0" r="3" fill="#f7f5f0" />
+  </g>
+
+  <!-- Central ornate baroque cartouche -->
+  <g transform="translate(125,175)">
+    <!-- Vertical flourish vanes -->
+    <use href="#centerVane" />
+    <use href="#centerVane" transform="scale(1,-1)" />
+
+    <!-- Outer scalloped medallion -->
+    <ellipse cx="0" cy="0" rx="70" ry="86" fill="#141414" stroke="#f7f5f0" stroke-width="2.4" />
+    <ellipse cx="0" cy="0" rx="64" ry="80" fill="none" stroke="#f7f5f0" stroke-width="1.1" stroke-dasharray="4,3" />
+    <ellipse cx="0" cy="0" rx="58" ry="72" fill="#141414" stroke="#f7f5f0" stroke-width="1.6" />
+
+    <!-- 12-petal radial rosette -->
+    <g transform="scale(0.88,1.05)">
+      <use href="#petal" transform="rotate(0)" />
+      <use href="#petal" transform="rotate(30)" />
+      <use href="#petal" transform="rotate(60)" />
+      <use href="#petal" transform="rotate(90)" />
+      <use href="#petal" transform="rotate(120)" />
+      <use href="#petal" transform="rotate(150)" />
+      <use href="#petal" transform="rotate(180)" />
+      <use href="#petal" transform="rotate(210)" />
+      <use href="#petal" transform="rotate(240)" />
+      <use href="#petal" transform="rotate(270)" />
+      <use href="#petal" transform="rotate(300)" />
+      <use href="#petal" transform="rotate(330)" />
+    </g>
+
+    <!-- Core diamond emblem -->
+    <circle cx="0" cy="0" r="24" fill="#141414" stroke="#f7f5f0" stroke-width="2" />
+    <circle cx="0" cy="0" r="19" fill="none" stroke="#f7f5f0" stroke-width="0.9" stroke-dasharray="2.5,2.5" />
+    <path d="M0,-14 L11,0 L0,14 L-11,0 Z" fill="#f7f5f0" />
+    <path d="M0,-8 L6,0 L0,8 L-6,0 Z" fill="#141414" />
+    <circle cx="0" cy="0" r="2.6" fill="#f7f5f0" />
+  </g>
+</svg>

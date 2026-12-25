@@ -1,0 +1,31 @@
+{
+  "name": "Bullshit (Bluff) Card Game",
+  "short_name": "Bullshit",
+  "description": "Offline bluffing card game with customizable decks, AI archetypes, local profiles, and leaderboard.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#123018",
+  "theme_color": "#1a3d24",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/bluf-card-game-icon.png",
+      "sizes": "736x736",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
