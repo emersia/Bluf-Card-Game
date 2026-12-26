@@ -2,7 +2,11 @@
   'use strict';
 
   const BG = (root.BullshitGame = root.BullshitGame || {});
-  const { SPEED_LABELS, SUITS, RANKS, VALID_AI_MODES, AI_MODE_STORAGE_KEY } = BG.constants;
+  const {
+    SPEED_LABELS, SUITS, RANKS,
+    VALID_AI_MODES, AI_MODE_STORAGE_KEY,
+    CUSTOM_INTEL_STORAGE_KEY, SHOW_BOT_INTEL_STORAGE_KEY,
+  } = BG.constants;
   const { nextRank, buildDeck, claimText } = BG.utils;
   const { el } = BG.ui;
 
@@ -16,15 +20,68 @@
     return 'classic';
   }
 
+  function loadSavedCustomIntel() {
+    try {
+      const raw = window.localStorage.getItem(CUSTOM_INTEL_STORAGE_KEY);
+      if (raw !== null) {
+        const n = parseInt(raw, 10);
+        if (Number.isFinite(n)) return Math.max(0, Math.min(100, Math.round(n / 5) * 5));
+      }
+    } catch (_) {
+      // Ignore storage errors.
+    }
+    return 65;
+  }
+
+  function loadSavedShowBotIntel() {
+    try {
+      return window.localStorage.getItem(SHOW_BOT_INTEL_STORAGE_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   function applyAiMode(mode, persist) {
     const chosen = VALID_AI_MODES.includes(mode) ? mode : 'classic';
     BG.state.config.aiMode = chosen;
     document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.aiMode === chosen);
     });
+    const panel = el('custom-intel-panel');
+    if (panel) panel.hidden = chosen !== 'custom';
     if (persist) {
       try {
         window.localStorage.setItem(AI_MODE_STORAGE_KEY, chosen);
+      } catch (_) {
+        // Ignore storage errors.
+      }
+    }
+  }
+
+  function applyCustomIntel(value, persist) {
+    const n = Math.max(0, Math.min(100, Math.round((Number(value) || 0) / 5) * 5));
+    BG.state.config.customIntel = n;
+    const slider = el('custom-intel-slider');
+    const lbl = el('custom-intel-value');
+    if (slider) slider.value = String(n);
+    if (lbl) lbl.textContent = `${n}%`;
+    if (persist) {
+      try {
+        window.localStorage.setItem(CUSTOM_INTEL_STORAGE_KEY, String(n));
+      } catch (_) {
+        // Ignore storage errors.
+      }
+    }
+  }
+
+  function applyShowBotIntel(flag, persist) {
+    const enabled = !!flag;
+    BG.state.config.showBotIntel = enabled;
+    const box = el('show-bot-intel');
+    if (box) box.checked = enabled;
+    if (persist) {
+      try {
+        window.localStorage.setItem(SHOW_BOT_INTEL_STORAGE_KEY, enabled ? '1' : '0');
       } catch (_) {
         // Ignore storage errors.
       }
@@ -60,11 +117,23 @@
       btn.addEventListener('click', () => applyAiMode(btn.dataset.aiMode, true));
     });
 
+    const intelSlider = el('custom-intel-slider');
+    if (intelSlider) {
+      intelSlider.addEventListener('input', () => applyCustomIntel(intelSlider.value, true));
+    }
+
+    const showBotIntelBox = el('show-bot-intel');
+    if (showBotIntelBox) {
+      showBotIntelBox.addEventListener('change', () => applyShowBotIntel(showBotIntelBox.checked, true));
+    }
+
     el('deal-btn').addEventListener('click', () => {
       BG.engine.initGame({
         numOpponents: parseInt(oppSlider.value, 10),
         aiSpeed: parseInt(speedSlider.value, 10),
         aiMode: BG.state.config.aiMode,
+        customIntel: BG.state.config.customIntel,
+        showBotIntel: BG.state.config.showBotIntel,
         highlightMatches: BG.state.config.highlightMatches,
         theme: BG.state.config.theme,
         deckKey: BG.state.config.deckKey,
@@ -413,6 +482,8 @@
     BG.ui.setTheme(BG.ui.loadSavedTheme(), false);
     BG.ui.applyDeckForTheme(BG.state.config.theme);
     applyAiMode(loadSavedAiMode(), false);
+    applyCustomIntel(loadSavedCustomIntel(), false);
+    applyShowBotIntel(loadSavedShowBotIntel(), false);
     BG.ui.renderProfileBadges();
     setupWiring();
     BG.ui.render();

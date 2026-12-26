@@ -201,6 +201,30 @@ body.theme-retro .ai-mode-btn { border-radius: 0; }
   font-weight: bold;
 }
 
+.custom-intel-panel {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 0.0625rem solid var(--panel-border);
+  border-radius: 0.45rem;
+  background: rgba(0, 0, 0, 0.14);
+}
+body.theme-minimal .custom-intel-panel { background: #f3f3f1; }
+body.theme-retro .custom-intel-panel { border-radius: 0; border-style: dashed; }
+.custom-intel-panel .compact-label { margin-bottom: 0.35rem; font-size: 0.8125rem; }
+.intel-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  opacity: 0.9;
+  cursor: pointer;
+}
+.intel-toggle input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .deck-picker-btn {
   width: 100%;
   padding: 0.75rem 0.875rem;

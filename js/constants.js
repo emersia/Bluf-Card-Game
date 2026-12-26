@@ -31,8 +31,10 @@
   const SPEED_MULT = [0.5, 0.75, 1.0, 1.5, 2.0];
 
   const VALID_THEMES = ['felt', 'minimal', 'retro'];
-  const VALID_AI_MODES = ['casual', 'classic'];
+  const VALID_AI_MODES = ['classic', 'custom'];
   const AI_MODE_STORAGE_KEY = 'bullshitAiMode';
+  const CUSTOM_INTEL_STORAGE_KEY = 'bullshitCustomIntel';
+  const SHOW_BOT_INTEL_STORAGE_KEY = 'bullshitShowBotIntel';
   const THEME_STORAGE_KEY = 'bullshitTheme';
   const DECK_STORAGE_KEYS = {
     felt: 'bullshitDeck:felt',
@@ -199,6 +201,8 @@
         numOpponents: 3,
         aiSpeed: 3,
         aiMode: 'classic',
+        customIntel: 65,
+        showBotIntel: false,
         highlightMatches: true,
         theme: 'felt',
         deckKey: 'illustrated',
@@ -234,6 +238,8 @@
     VALID_THEMES,
     VALID_AI_MODES,
     AI_MODE_STORAGE_KEY,
+    CUSTOM_INTEL_STORAGE_KEY,
+    SHOW_BOT_INTEL_STORAGE_KEY,
     THEME_STORAGE_KEY,
     DECK_STORAGE_KEYS,
     DEFAULT_DECK_FOR_THEME,

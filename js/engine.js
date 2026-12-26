@@ -178,8 +178,8 @@
   }
 
   function activeAi() {
-    if (state().config.aiMode === 'casual' && (BG.ai2 || root.AI2)) {
-      return BG.ai2 || root.AI2;
+    if (state().config.aiMode === 'custom' && (BG.aiCustom || root.AICustom)) {
+      return BG.aiCustom || root.AICustom;
     }
     return BG.ai;
   }
@@ -205,7 +205,7 @@
     const aiMod = activeAi();
     const usedNames = new Set();
     for (let i = 0; i < s.config.numOpponents; i++) {
-      const personality = aiMod.generateOpponent(usedNames);
+      const personality = aiMod.generateOpponent(usedNames, s.config.customIntel);
       s.players.push({
         id: personality.key,
         name: personality.name,

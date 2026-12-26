@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'bluf-card-game-v3';
+const CACHE_NAME = 'bluf-card-game-v4';
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -21,7 +21,7 @@ const PRECACHE_ASSETS = [
   'js/stats.js',
   'js/deck-art.js',
   'js/ai.js',
-  'js/ai2.js',
+  'js/ai-custom.js',
   'js/engine.js',
   'js/ui.js',
   'js/main.js',

@@ -379,7 +379,16 @@
 
       const vibe = document.createElement('div');
       vibe.className = 'vibe';
-      vibe.textContent = p.personality.vibe;
+      const showPct =
+        s.config.aiMode === 'custom' &&
+        s.config.showBotIntel &&
+        p.personality &&
+        typeof p.personality.intelligence === 'number';
+      if (showPct && p.personality.tierLabel && p.personality.archetypeVibe) {
+        vibe.textContent = `${p.personality.tierLabel} (${p.personality.intelligence}%) · ${p.personality.archetypeVibe}`;
+      } else {
+        vibe.textContent = p.personality.vibe;
+      }
       div.appendChild(vibe);
 
       const stack = document.createElement('div');

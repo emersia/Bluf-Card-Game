@@ -53,10 +53,21 @@
       </div>
 
       <div class="field">
-        <div class="field-label"><span>Bot difficulty</span></div>
+        <div class="field-label"><span>Difficulty level</span></div>
         <div class="theme-row">
-          <button type="button" class="ai-mode-btn" data-ai-mode="casual">Casual (Beginner)</button>
-          <button type="button" class="ai-mode-btn active" data-ai-mode="classic">Classic (Smart)</button>
+          <button type="button" class="ai-mode-btn active" data-ai-mode="classic">Classic (Default)</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="custom">Custom Intelligence</button>
+        </div>
+        <div id="custom-intel-panel" class="custom-intel-panel" hidden>
+          <div class="field-label compact-label">
+            <span>Bot intelligence</span>
+            <span class="value" id="custom-intel-value">65%</span>
+          </div>
+          <input type="range" id="custom-intel-slider" min="0" max="100" step="5" value="65" />
+          <label class="intel-toggle">
+            <input type="checkbox" id="show-bot-intel" />
+            <span>Show bot % on table</span>
+          </label>
         </div>
       </div>
 
@@ -310,7 +321,7 @@
   <script src="js/stats.js"></script>
   <script src="js/deck-art.js"></script>
   <script src="js/ai.js"></script>
-  <script src="js/ai2.js"></script>
+  <script src="js/ai-custom.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
