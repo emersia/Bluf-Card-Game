@@ -2,9 +2,34 @@
   'use strict';
 
   const BG = (root.BullshitGame = root.BullshitGame || {});
-  const { SPEED_LABELS, SUITS, RANKS } = BG.constants;
+  const { SPEED_LABELS, SUITS, RANKS, VALID_AI_MODES, AI_MODE_STORAGE_KEY } = BG.constants;
   const { nextRank, buildDeck, claimText } = BG.utils;
   const { el } = BG.ui;
+
+  function loadSavedAiMode() {
+    try {
+      const saved = window.localStorage.getItem(AI_MODE_STORAGE_KEY);
+      if (saved && VALID_AI_MODES.includes(saved)) return saved;
+    } catch (_) {
+      // Ignore storage errors in restricted contexts.
+    }
+    return 'classic';
+  }
+
+  function applyAiMode(mode, persist) {
+    const chosen = VALID_AI_MODES.includes(mode) ? mode : 'classic';
+    BG.state.config.aiMode = chosen;
+    document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.aiMode === chosen);
+    });
+    if (persist) {
+      try {
+        window.localStorage.setItem(AI_MODE_STORAGE_KEY, chosen);
+      } catch (_) {
+        // Ignore storage errors.
+      }
+    }
+  }
 
   function setupWiring() {
     const oppSlider = el('opp-slider');
@@ -31,10 +56,15 @@
       });
     });
 
+    document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyAiMode(btn.dataset.aiMode, true));
+    });
+
     el('deal-btn').addEventListener('click', () => {
       BG.engine.initGame({
         numOpponents: parseInt(oppSlider.value, 10),
         aiSpeed: parseInt(speedSlider.value, 10),
+        aiMode: BG.state.config.aiMode,
         highlightMatches: BG.state.config.highlightMatches,
         theme: BG.state.config.theme,
         deckKey: BG.state.config.deckKey,
@@ -382,6 +412,7 @@
   function boot() {
     BG.ui.setTheme(BG.ui.loadSavedTheme(), false);
     BG.ui.applyDeckForTheme(BG.state.config.theme);
+    applyAiMode(loadSavedAiMode(), false);
     BG.ui.renderProfileBadges();
     setupWiring();
     BG.ui.render();

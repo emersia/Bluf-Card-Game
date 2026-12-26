@@ -177,6 +177,13 @@
     scheduler.resume();
   }
 
+  function activeAi() {
+    if (state().config.aiMode === 'casual' && (BG.ai2 || root.AI2)) {
+      return BG.ai2 || root.AI2;
+    }
+    return BG.ai;
+  }
+
   /* =============================================================
      Game Setup & Deal
      ============================================================= */
@@ -195,9 +202,10 @@
         color: CHIP_COLORS[0],
       },
     ];
+    const aiMod = activeAi();
     const usedNames = new Set();
     for (let i = 0; i < s.config.numOpponents; i++) {
-      const personality = BG.ai.generateOpponent(usedNames);
+      const personality = aiMod.generateOpponent(usedNames);
       s.players.push({
         id: personality.key,
         name: personality.name,
@@ -277,7 +285,7 @@
       const ep = s.epoch;
       await sleep(aiPause(750) + Math.random() * aiPause(500));
       if (stale(ep) || s.winner !== null) return;
-      const cards = BG.ai.aiSelectPlay(p, s);
+      const cards = activeAi().aiSelectPlay(p, s);
       commitPlay(pi, cards);
     }
   }
@@ -374,7 +382,7 @@
     const ep = s.epoch;
     for (let i = 0; i < s.players.length; i++) {
       if (i === lp.playerIndex || s.players[i].isHuman) continue;
-      if (!BG.ai.aiWantsChallenge(s.players[i], lp, s)) continue;
+      if (!activeAi().aiWantsChallenge(s.players[i], lp, s)) continue;
       const offset = 350 + Math.random() * Math.max(200, dur - 900);
       const t = scheduler.schedule(() => {
         if (stale(ep) || ch.resolved) return;

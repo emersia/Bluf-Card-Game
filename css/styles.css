@@ -178,7 +178,7 @@ input[type="range"] {
   gap: 0.5rem;
 }
 
-.theme-btn, .hl-btn {
+.theme-btn, .hl-btn, .ai-mode-btn {
   flex: 1;
   padding: 0.625rem;
   border: 0.0625rem solid var(--panel-border);
@@ -190,9 +190,11 @@ input[type="range"] {
   border-radius: 0.375rem;
   transition: all 0.15s;
 }
-body.theme-retro .theme-btn, body.theme-retro .hl-btn { border-radius: 0; }
-.theme-btn:hover, .hl-btn:hover { background: var(--accent-soft); }
-.theme-btn.active, .hl-btn.active {
+body.theme-retro .theme-btn,
+body.theme-retro .hl-btn,
+body.theme-retro .ai-mode-btn { border-radius: 0; }
+.theme-btn:hover, .hl-btn:hover, .ai-mode-btn:hover { background: var(--accent-soft); }
+.theme-btn.active, .hl-btn.active, .ai-mode-btn.active {
   background: var(--accent);
   color: var(--btn-fg);
   border-color: var(--accent);

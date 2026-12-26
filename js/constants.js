@@ -31,6 +31,8 @@
   const SPEED_MULT = [0.5, 0.75, 1.0, 1.5, 2.0];
 
   const VALID_THEMES = ['felt', 'minimal', 'retro'];
+  const VALID_AI_MODES = ['casual', 'classic'];
+  const AI_MODE_STORAGE_KEY = 'bullshitAiMode';
   const THEME_STORAGE_KEY = 'bullshitTheme';
   const DECK_STORAGE_KEYS = {
     felt: 'bullshitDeck:felt',
@@ -196,6 +198,7 @@
       config: {
         numOpponents: 3,
         aiSpeed: 3,
+        aiMode: 'classic',
         highlightMatches: true,
         theme: 'felt',
         deckKey: 'illustrated',
@@ -229,6 +232,8 @@
     SPEED_LABELS,
     SPEED_MULT,
     VALID_THEMES,
+    VALID_AI_MODES,
+    AI_MODE_STORAGE_KEY,
     THEME_STORAGE_KEY,
     DECK_STORAGE_KEYS,
     DEFAULT_DECK_FOR_THEME,
