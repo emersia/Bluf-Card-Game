@@ -472,7 +472,19 @@ body.theme-retro .rules-content .rules-example {
   z-index: 5;
 }
 
-/* ============ OPPONENTS ============ */
+/* ============ TABLE STAGE & OPPONENTS ============ */
+#table-stage {
+  --opp-card-w: var(--card-w);
+  --opp-card-h: var(--card-h);
+  --opp-seat-w: 12.5rem;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
 #opponents-row {
   display: flex;
   justify-content: center;
@@ -496,9 +508,11 @@ body.theme-retro .rules-content .rules-example {
   background: var(--panel-bg);
   border: 0.0625rem solid var(--panel-border);
   border-radius: 0.625rem;
-  min-width: 11.25rem;
-  max-width: 13.75rem;
+  width: var(--opp-seat-w);
+  min-width: 10rem;
+  max-width: 100%;
   position: relative;
+  z-index: 15;
   transition: box-shadow 0.2s;
 }
 body.theme-retro .opponent { border-radius: 0; }
@@ -519,7 +533,7 @@ body.theme-retro .opponent { border-radius: 0; }
   color: var(--accent);
 }
 .opponent .vibe {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   opacity: 0.9;
   line-height: 1.25;
   text-align: center;
@@ -527,15 +541,15 @@ body.theme-retro .opponent { border-radius: 0; }
 
 .mini-stack {
   position: relative;
-  width: calc(var(--card-w) + 1.5625rem);
-  height: var(--card-h);
+  width: calc(var(--opp-card-w) + 1.5625rem);
+  height: var(--opp-card-h);
   margin: 0.15rem 0;
 }
 .mini-stack .card {
   position: absolute;
   top: 0;
-  width: var(--card-w);
-  height: var(--card-h);
+  width: var(--opp-card-w);
+  height: var(--opp-card-h);
 }
 
 .hand-count {
@@ -572,11 +586,180 @@ body.theme-retro .badge { border-radius: 0; }
   font-style: italic;
   opacity: 0.94;
   min-height: 0;
-  max-width: 12rem;
+  max-width: 12.5rem;
   text-align: center;
   line-height: 1.2;
 }
 .quip:empty { display: none; }
+
+/* ---- Dynamic Real Card-Table Seating (Desktop >= 769px) ---- */
+@media (min-width: 769px) {
+  #table-stage {
+    display: grid;
+    padding: var(--space-xs) clamp(0.5rem, 2.5vw, 3rem);
+    column-gap: clamp(0.75rem, 2vw, 2.25rem);
+    row-gap: clamp(0.5rem, 1.4vh, 1.25rem);
+  }
+  #table-stage > #opponents-row {
+    display: contents;
+  }
+  #table-stage > #mid-row {
+    grid-area: center;
+    height: 100%;
+  }
+
+  /* 1 Opponent: Top-center directly across from the player */
+  #table-stage:has(#opponents-row[data-count="1"]) {
+    --opp-card-w: 6.25rem;
+    --opp-card-h: 8.75rem;
+    --opp-seat-w: 14.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "top"
+      "center";
+  }
+  #opponents-row[data-count="1"] > .opponent[data-seat="0"] {
+    grid-area: top;
+    justify-self: center;
+    align-self: start;
+  }
+
+  /* 2 Opponents: Symmetrical left & right flanks aligned with the center pile */
+  #table-stage:has(#opponents-row[data-count="2"]) {
+    --opp-card-w: 8rem;
+    --opp-card-h: 11.2rem;
+    --opp-seat-w: 18rem;
+    grid-template-columns: minmax(min(var(--opp-seat-w), 30vw), 1fr) minmax(14rem, 1.3fr) minmax(min(var(--opp-seat-w), 30vw), 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "left center right";
+  }
+  #opponents-row[data-count="2"] > .opponent[data-seat="0"] {
+    grid-area: left;
+    justify-self: center;
+    align-self: center;
+  }
+  #opponents-row[data-count="2"] > .opponent[data-seat="1"] {
+    grid-area: right;
+    justify-self: center;
+    align-self: center;
+  }
+
+  /* 3 Opponents: Compass layout — Left, Top-center, Right */
+  #table-stage:has(#opponents-row[data-count="3"]) {
+    --opp-card-w: 5.5rem;
+    --opp-card-h: 7.7rem;
+    --opp-seat-w: 13.25rem;
+    grid-template-columns: minmax(var(--opp-seat-w), 1fr) minmax(16rem, 1.25fr) minmax(var(--opp-seat-w), 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "left top right"
+      "left center right";
+  }
+  #opponents-row[data-count="3"] > .opponent[data-seat="0"] {
+    grid-area: left;
+    justify-self: center;
+    align-self: center;
+  }
+  #opponents-row[data-count="3"] > .opponent[data-seat="1"] {
+    grid-area: top;
+    justify-self: center;
+    align-self: start;
+  }
+  #opponents-row[data-count="3"] > .opponent[data-seat="2"] {
+    grid-area: right;
+    justify-self: center;
+    align-self: center;
+  }
+
+  /* 4 Opponents: Symmetrical semicircle arc (LL, UL, UR, LR) */
+  #table-stage:has(#opponents-row[data-count="4"]) {
+    --opp-card-w: 4.6rem;
+    --opp-card-h: 6.44rem;
+    --opp-seat-w: 11.75rem;
+    grid-template-columns: minmax(var(--opp-seat-w), 1fr) minmax(15.5rem, 1.3fr) minmax(var(--opp-seat-w), 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "ul center ur"
+      "ll center lr";
+  }
+  #opponents-row[data-count="4"] > .opponent[data-seat="0"] {
+    grid-area: ll;
+    justify-self: start;
+    align-self: center;
+  }
+  #opponents-row[data-count="4"] > .opponent[data-seat="1"] {
+    grid-area: ul;
+    justify-self: end;
+    align-self: start;
+  }
+  #opponents-row[data-count="4"] > .opponent[data-seat="2"] {
+    grid-area: ur;
+    justify-self: start;
+    align-self: start;
+  }
+  #opponents-row[data-count="4"] > .opponent[data-seat="3"] {
+    grid-area: lr;
+    justify-self: end;
+    align-self: center;
+  }
+
+  /* 5 Opponents: Symmetrical arc with top-center seat (LL, UL, TOP, UR, LR) */
+  #table-stage:has(#opponents-row[data-count="5"]) {
+    --opp-card-w: 4.25rem;
+    --opp-card-h: 5.95rem;
+    --opp-seat-w: 11.25rem;
+    grid-template-columns: minmax(var(--opp-seat-w), 1fr) minmax(15.5rem, 1.2fr) minmax(var(--opp-seat-w), 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "ul top ur"
+      "ll center lr";
+  }
+  #opponents-row[data-count="5"] > .opponent[data-seat="0"] {
+    grid-area: ll;
+    justify-self: center;
+    align-self: center;
+  }
+  #opponents-row[data-count="5"] > .opponent[data-seat="1"] {
+    grid-area: ul;
+    justify-self: end;
+    align-self: end;
+  }
+  #opponents-row[data-count="5"] > .opponent[data-seat="2"] {
+    grid-area: top;
+    justify-self: center;
+    align-self: start;
+  }
+  #opponents-row[data-count="5"] > .opponent[data-seat="3"] {
+    grid-area: ur;
+    justify-self: start;
+    align-self: end;
+  }
+  #opponents-row[data-count="5"] > .opponent[data-seat="4"] {
+    grid-area: lr;
+    justify-self: center;
+    align-self: center;
+  }
+
+  /* Compact sizing when 4–5 seats share the table height */
+  #opponents-row[data-count="4"] > .opponent,
+  #opponents-row[data-count="5"] > .opponent {
+    padding: 0.45rem 0.65rem;
+    gap: 0.18rem;
+  }
+  #opponents-row[data-count="4"] > .opponent .name,
+  #opponents-row[data-count="5"] > .opponent .name {
+    font-size: 1rem;
+  }
+  #opponents-row[data-count="4"] > .opponent .vibe,
+  #opponents-row[data-count="5"] > .opponent .vibe {
+    font-size: 0.72rem;
+  }
+  #opponents-row[data-count="4"] > .opponent .hand-count,
+  #opponents-row[data-count="5"] > .opponent .hand-count {
+    font-size: 0.82rem;
+  }
+}
 
 /* ============ CENTER AREA ============ */
 #mid-row {
@@ -1111,7 +1294,7 @@ body.theme-retro #toast { border-radius: 0; }
 
 /* ============ RESPONSIVE ============ */
 /* Shorter laptop / tablet viewports: scale cards gently to keep generous dock spacing. */
-@media (max-height: 760px) and (min-width: 721px) {
+@media (max-height: 760px) and (min-width: 769px) {
   body {
     --card-w: 4.9rem;
     --card-h: 6.86rem;
@@ -1122,13 +1305,70 @@ body.theme-retro #toast { border-radius: 0; }
     --card-w-big: 5.5rem;
     --card-h-big: 7.7rem;
   }
+  #table-stage:has(#opponents-row[data-count="1"]) {
+    --opp-card-w: 5rem;
+    --opp-card-h: 7rem;
+    --opp-seat-w: 13rem;
+  }
+  #table-stage:has(#opponents-row[data-count="2"]) {
+    --opp-card-w: 6.8rem;
+    --opp-card-h: 9.5rem;
+    --opp-seat-w: 15.5rem;
+  }
+  #table-stage:has(#opponents-row[data-count="3"]) {
+    --opp-card-w: 4.6rem;
+    --opp-card-h: 6.44rem;
+    --opp-seat-w: 11.75rem;
+  }
+  #table-stage:has(#opponents-row[data-count="4"]) {
+    --opp-card-w: 3.7rem;
+    --opp-card-h: 5.18rem;
+    --opp-seat-w: 10.5rem;
+  }
+  #table-stage:has(#opponents-row[data-count="5"]) {
+    --opp-card-w: 3.35rem;
+    --opp-card-h: 4.69rem;
+    --opp-seat-w: 10rem;
+  }
   .opponent {
-    padding: 0.5rem 0.8rem;
-    min-width: 10.25rem;
+    padding: 0.45rem 0.7rem;
+    gap: 0.18rem;
+  }
+  .opponent .vibe { font-size: 0.72rem; }
+  #control-bar { min-height: 4rem; }
+}
+
+/* Mobile & narrow tablet fallback: compact horizontal top strip */
+@media (max-width: 768px) {
+  #table-stage {
+    --opp-card-w: 3.4rem;
+    --opp-card-h: 4.76rem;
+    --opp-seat-w: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  #opponents-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: safe center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem;
+    margin-bottom: 0;
+  }
+  .opponent {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 8.5rem;
+    max-width: 10.75rem;
+    padding: 0.45rem 0.65rem;
     gap: 0.2rem;
   }
-  .opponent .vibe { font-size: 0.74rem; }
-  #control-bar { min-height: 4rem; }
+  .opponent .name { font-size: 0.95rem; }
+  .opponent .vibe { font-size: 0.7rem; }
+  .hand-count { font-size: 0.8rem; }
 }
 
 @media (max-width: 720px) {
@@ -1142,16 +1382,6 @@ body.theme-retro #toast { border-radius: 0; }
     --card-w-mid: 5.4rem;
     --card-h-mid: 7.56rem;
   }
-  #opponents-row { gap: 0.5rem; padding: var(--space-xs) 0; }
-  .opponent {
-    min-width: 8.5rem;
-    max-width: 10.75rem;
-    padding: 0.45rem 0.65rem;
-    gap: 0.2rem;
-  }
-  .opponent .name { font-size: 0.95rem; }
-  .opponent .vibe { font-size: 0.7rem; }
-  .hand-count { font-size: 0.8rem; }
   #game-title-banner { font-size: 1.6rem; top: 0.6rem; }
   #game-screen { padding-bottom: 3.75rem; overflow-y: auto; }
   #control-bar { min-height: 4.25rem; margin-bottom: 0.65rem; }

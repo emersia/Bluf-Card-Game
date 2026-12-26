@@ -356,6 +356,8 @@
   function renderOpponents() {
     const s = state();
     const row = el('opponents-row');
+    const oppCount = Math.max(0, s.players.length - 1);
+    row.dataset.count = String(oppCount);
     row.innerHTML = '';
     for (let i = 1; i < s.players.length; i++) {
       const p = s.players[i];
@@ -365,6 +367,7 @@
         (s.turnIndex === i ? ' active' : '') +
         (s.winner === i ? ' winner' : '');
       div.dataset.playerIdx = String(i);
+      div.dataset.seat = String(i - 1);
 
       const nameRow = document.createElement('div');
       nameRow.className = 'name-row';
