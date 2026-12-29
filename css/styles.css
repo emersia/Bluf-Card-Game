@@ -8,6 +8,20 @@
   --space-md: 0.85rem;
   --space-lg: 1.25rem;
   --space-xl: 1.5rem;
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+}
+
+/* Base touch responsiveness: zero tap delay and no grey highlight flash. */
+button,
+input[type="range"],
+input[type="checkbox"],
+label,
+.deck-option,
+#player-hand .card {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Resolution scaling: 1rem = 16px at 1920x1080 design size. */
@@ -118,8 +132,13 @@ body.theme-retro button { border-width: 0.125rem; border-style: solid; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 #setup-panel {
@@ -213,7 +232,17 @@ body.theme-retro .ai-mode-btn { border-radius: 0; }
   flex-direction: column;
   gap: 0.6rem;
 }
-.custom-intel-panel { margin-top: 0.55rem; }
+.custom-intel-panel {
+  margin-top: 0.55rem;
+  transform-origin: top center;
+}
+.custom-intel-panel:not([hidden]) {
+  animation: panelReveal var(--dur-med) var(--ease-ios) both;
+}
+@keyframes panelReveal {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
 body.theme-minimal .setup-slider-group,
 body.theme-minimal .custom-intel-panel { background: #f3f3f1; }
 body.theme-retro .setup-slider-group,
@@ -226,10 +255,12 @@ body.theme-retro .custom-intel-panel { border-radius: 0; border-style: dashed; }
 .intel-slider-wrap {
   position: relative;
   width: 100%;
-  height: 2rem; /* 32px compact pill */
-  margin: 0.45rem 0 0.3rem;
+  height: 2rem; /* 32px visible compact pill */
+  margin: 0.55rem 0 0.45rem;
   display: flex;
   align-items: center;
+  touch-action: none;
+  --intel-pin-color: #f4e9c1;
   --intel-pin-color: #f4e9c1;
   --pill-track-bg: rgba(116, 152, 134, 0.22);
   --pill-fill-bg: linear-gradient(90deg, rgba(212, 175, 55, 0.34), rgba(212, 175, 55, 0.54));
@@ -288,7 +319,10 @@ body.theme-retro .pill-track {
   bottom: 0;
   width: var(--fill-pct, 50%);
   background: var(--pill-fill-bg);
-  transition: width 0.08s linear;
+  transition: width var(--dur-med) var(--ease-ios);
+}
+.pill-slider-wrap.is-dragging .pill-fill {
+  transition: none;
 }
 
 .pill-stops {
@@ -309,7 +343,9 @@ body.theme-retro .pill-track {
   font-weight: 600;
   letter-spacing: 0.02rem;
   color: var(--pill-stop-color);
-  transition: color 0.16s ease, opacity 0.16s ease, font-weight 0.16s ease;
+  opacity: 0.8;
+  transform: scale(1);
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-ios);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
   white-space: nowrap;
 }
@@ -317,7 +353,9 @@ body.theme-minimal .pill-stop,
 body.theme-retro .pill-stop { text-shadow: none; }
 .pill-stop.active {
   color: var(--pill-stop-active);
+  opacity: 1;
   font-weight: 800;
+  transform: scale(1.06);
 }
 .pill-stops-5 .pill-stop { font-size: 0.7rem; }
 
@@ -347,7 +385,8 @@ body.theme-retro .intel-track {
   text-transform: uppercase;
   font-weight: 600;
   opacity: 0.6;
-  transition: background-color 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+  transform: scale(1);
+  transition: background-color var(--dur-fast) ease, opacity var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-ios);
 }
 .intel-zone-casual { background: var(--intel-casual-bg); }
 .intel-zone-smart  { background: var(--intel-smart-bg); }
@@ -356,12 +395,14 @@ body.theme-retro .intel-track {
   background: var(--intel-casual-active-bg);
   opacity: 1;
   font-weight: 800;
+  transform: scale(1.06);
 }
 .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   background: var(--intel-smart-active-bg);
   color: var(--accent);
   opacity: 1;
   font-weight: 800;
+  transform: scale(1.06);
 }
 body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   color: #8a640e;
@@ -378,7 +419,7 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   opacity: 0.95;
 }
 
-/* Shared transparent range input + slim vertical pin thumb */
+/* Shared transparent range input (~44px tall touch hit area over 32px pill) + slim vertical pin thumb */
 .pill-range,
 #custom-intel-slider {
   -webkit-appearance: none;
@@ -386,11 +427,11 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
-  margin: 0;
+  height: 2.75rem; /* 44px comfortable finger target */
+  margin: -0.375rem 0;
   background: transparent;
   cursor: pointer;
-  touch-action: pan-y;
+  touch-action: none;
 }
 .pill-range:focus,
 #custom-intel-slider:focus { outline: none; }
@@ -417,9 +458,9 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
 #custom-intel-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
+  width: 16px;
   height: calc(2rem + 10px);
-  margin-top: -5px;
+  margin-top: 1px; /* centered inside 44px (2.75rem) runnable track */
   border: none;
   border-radius: 0;
   background:
@@ -428,13 +469,20 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
     linear-gradient(var(--intel-pin-color), var(--intel-pin-color)) center / 2px calc(100% - 7.6px) no-repeat;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
   cursor: grab;
+  transition: transform var(--dur-fast) var(--ease-ios);
+  will-change: transform;
 }
 .pill-range::-webkit-slider-thumb:active,
-#custom-intel-slider::-webkit-slider-thumb:active { cursor: grabbing; }
+#custom-intel-slider::-webkit-slider-thumb:active,
+.is-dragging .pill-range::-webkit-slider-thumb,
+.is-dragging #custom-intel-slider::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scaleY(1.08);
+}
 
 .pill-range::-moz-range-thumb,
 #custom-intel-slider::-moz-range-thumb {
-  width: 14px;
+  width: 16px;
   height: calc(2rem + 10px);
   border: none;
   border-radius: 0;
@@ -444,9 +492,16 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
     linear-gradient(var(--intel-pin-color), var(--intel-pin-color)) center / 2px calc(100% - 7.6px) no-repeat;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
   cursor: grab;
+  transition: transform var(--dur-fast) var(--ease-ios);
+  will-change: transform;
 }
 .pill-range::-moz-range-thumb:active,
-#custom-intel-slider::-moz-range-thumb:active { cursor: grabbing; }
+#custom-intel-slider::-moz-range-thumb:active,
+.is-dragging .pill-range::-moz-range-thumb,
+.is-dragging #custom-intel-slider::-moz-range-thumb {
+  cursor: grabbing;
+  transform: scaleY(1.08);
+}
 
 /* ---- Settings button on setup card & compact Settings modal ---- */
 .settings-open-btn {
@@ -1400,20 +1455,31 @@ body.theme-retro #player-count, body.theme-retro #player-upcoming {
   cursor: default;
   position: relative;
 }
-#player-area.myturn #player-hand .card { cursor: pointer; }
+#player-area.myturn #player-hand .card {
+  cursor: pointer;
+  will-change: transform;
+}
 #player-hand .card.match {
   transform: translateY(-0.5rem);
   box-shadow: 0 0 0 0.1875rem var(--accent), 0 0 1rem 0.1875rem var(--accent-soft);
 }
-#player-area.myturn #player-hand .card:hover {
-  transform: translateY(-0.5rem);
-  box-shadow: 0 0.625rem 1.375rem rgba(0, 0, 0, 0.45);
-  z-index: 999 !important;
+@media (hover: hover) and (pointer: fine) {
+  #player-area.myturn #player-hand .card:hover {
+    transform: translateY(-0.5rem);
+    box-shadow: 0 0.625rem 1.375rem rgba(0, 0, 0, 0.45);
+    z-index: 999 !important;
+  }
+}
+#player-area.myturn #player-hand .card:active {
+  transform: translateY(-0.25rem) scale(0.97);
 }
 #player-hand .card.selected {
-  transform: translateY(-1rem);
+  transform: translateY(-0.75rem);
   box-shadow: 0 0 0 0.1875rem var(--accent), 0 0.75rem 1.5rem rgba(0, 0, 0, 0.5);
   z-index: 600 !important;
+}
+#player-area.myturn #player-hand .card.selected:active {
+  transform: translateY(-0.5rem) scale(0.97);
 }
 
 /* ============ CARDS ============ */
@@ -1427,7 +1493,7 @@ body.theme-retro #player-count, body.theme-retro #player-upcoming {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform var(--dur-med) var(--ease-ios), box-shadow var(--dur-fast) ease;
   flex-shrink: 0;
 }
 body.deck-illustrated .card,
@@ -1530,7 +1596,41 @@ button.action.ghost:hover:not(:disabled) { background: var(--accent-soft); }
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 1.25rem;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+.overlay:not([hidden]) {
+  animation: backdropIn var(--dur-med) var(--ease-ios) both;
+}
+.overlay:not([hidden]) .overlay-panel {
+  animation: modalIn var(--dur-med) var(--ease-ios) both;
+}
+.overlay.is-closing {
+  animation: backdropOut var(--dur-fast) ease both;
+  pointer-events: none;
+}
+.overlay.is-closing .overlay-panel {
+  animation: modalOut var(--dur-fast) ease both;
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes backdropOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to   { opacity: 0; transform: scale(0.96) translateY(6px); }
 }
 
 .overlay-panel {
@@ -2246,4 +2346,74 @@ body.theme-minimal .data-table th { background: #f2f2f0; }
 .storage-note {
   font-size: 0.72rem;
   opacity: 0.72;
+}
+
+/* ============ iOS/macOS MICRO-ANIMATIONS & TOUCH POLISH ============ */
+/* Tactile press feedback across all interactive buttons & toggles */
+button:not(:disabled) {
+  transition:
+    transform var(--dur-fast) var(--ease-ios),
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.96);
+}
+button.action.danger:not(:disabled):active {
+  animation: none;
+  transform: scale(0.95);
+}
+
+/* Safe-area insets for iPad / notched screens / split-screen */
+#game-screen {
+  padding-top: max(var(--space-sm), env(safe-area-inset-top));
+  padding-right: max(var(--space-md), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
+  padding-left: max(var(--space-md), env(safe-area-inset-left));
+}
+#rules-btn {
+  bottom: max(0.95rem, env(safe-area-inset-bottom));
+  right: max(1rem, env(safe-area-inset-right));
+}
+
+/* Disable sticky hover visual shifts on touch-only devices */
+@media (hover: none) and (pointer: coarse) {
+  .theme-btn:hover,
+  .hl-btn:hover,
+  .ai-mode-btn:hover,
+  .deck-picker-btn:hover,
+  .profile-picker-btn:hover,
+  .settings-open-btn:hover,
+  .setup-link-btn:hover,
+  .deck-option:hover,
+  .profile-list-item:hover,
+  .lb-tab:hover,
+  button.action.ghost:hover:not(:disabled),
+  .overlay-actions button.secondary:hover {
+    background: transparent;
+  }
+  #rules-btn:hover {
+    transform: none;
+  }
+}
+
+/* Keep crisp hover feedback strictly on fine-pointer desktop devices */
+@media (hover: hover) and (pointer: fine) {
+  #rules-btn:hover {
+    transform: translateY(-0.125rem);
+  }
+}
+
+/* Accessibility: respect reduced-motion preferences across all OSes */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

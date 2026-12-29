@@ -128,6 +128,21 @@
     updateOpp();
     updateSpeed();
 
+    // Disable fill transition while actively dragging for zero-lag tracking; re-enable on release so taps glide.
+    document.querySelectorAll('.pill-slider-wrap, .intel-slider-wrap').forEach((wrap) => {
+      const input = wrap.querySelector('input[type="range"]');
+      if (!input) return;
+      const startDrag = () => wrap.classList.add('is-dragging');
+      const endDrag = () => wrap.classList.remove('is-dragging');
+      input.addEventListener('pointerdown', startDrag);
+      input.addEventListener('pointerup', endDrag);
+      input.addEventListener('pointercancel', endDrag);
+      input.addEventListener('touchstart', startDrag, { passive: true });
+      input.addEventListener('touchend', endDrag);
+      input.addEventListener('touchcancel', endDrag);
+      input.addEventListener('blur', endDrag);
+    });
+
     document.querySelectorAll('.theme-btn').forEach((btn) => {
       btn.addEventListener('click', () => BG.ui.setTheme(btn.dataset.theme, true));
     });
@@ -167,6 +182,23 @@
       });
     });
 
+    const closeOverlay = (overlay, onAfter) => {
+      if (!overlay || overlay.hidden || overlay.classList.contains('is-closing')) return;
+      const reduceMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) {
+        overlay.hidden = true;
+        if (onAfter) onAfter();
+        return;
+      }
+      overlay.classList.add('is-closing');
+      window.setTimeout(() => {
+        overlay.classList.remove('is-closing');
+        overlay.hidden = true;
+        if (onAfter) onAfter();
+      }, 150);
+    };
+
     const settingsModal = el('settings-modal');
     const settingsBtn = el('settings-btn');
     const settingsCloseBtn = el('settings-close-btn');
@@ -174,11 +206,11 @@
       settingsBtn.addEventListener('click', () => { settingsModal.hidden = false; });
     }
     if (settingsCloseBtn && settingsModal) {
-      settingsCloseBtn.addEventListener('click', () => { settingsModal.hidden = true; });
+      settingsCloseBtn.addEventListener('click', () => closeOverlay(settingsModal));
     }
     if (settingsModal) {
       settingsModal.addEventListener('click', (e) => {
-        if (e.target === settingsModal) settingsModal.hidden = true;
+        if (e.target === settingsModal) closeOverlay(settingsModal);
       });
     }
 
@@ -187,11 +219,9 @@
       BG.ui.renderDeckModal();
       deckModal.hidden = false;
     });
-    el('deck-close-btn').addEventListener('click', () => {
-      deckModal.hidden = true;
-    });
+    el('deck-close-btn').addEventListener('click', () => closeOverlay(deckModal));
     deckModal.addEventListener('click', (e) => {
-      if (e.target === deckModal) deckModal.hidden = true;
+      if (e.target === deckModal) closeOverlay(deckModal);
     });
 
     const rulesModal = el('rules-modal');
@@ -209,11 +239,7 @@
       rulesModal.hidden = false;
       syncPause();
     };
-    const closeRules = () => {
-      if (rulesModal.hidden) return;
-      rulesModal.hidden = true;
-      syncPause();
-    };
+    const closeRules = () => closeOverlay(rulesModal, syncPause);
     el('rules-btn').addEventListener('click', openRules);
     el('rules-close-btn').addEventListener('click', closeRules);
     rulesModal.addEventListener('click', (e) => {
@@ -226,11 +252,7 @@
       profileModal.hidden = false;
       syncPause();
     };
-    const closeProfileModal = () => {
-      if (profileModal.hidden) return;
-      profileModal.hidden = true;
-      syncPause();
-    };
+    const closeProfileModal = () => closeOverlay(profileModal, syncPause);
     el('setup-profile-btn').addEventListener('click', openProfileModal);
     el('game-profile-btn').addEventListener('click', openProfileModal);
     el('profile-close-btn').addEventListener('click', closeProfileModal);
@@ -243,11 +265,7 @@
       leaderboardModal.hidden = false;
       syncPause();
     };
-    const closeLeaderboardModal = () => {
-      if (leaderboardModal.hidden) return;
-      leaderboardModal.hidden = true;
-      syncPause();
-    };
+    const closeLeaderboardModal = () => closeOverlay(leaderboardModal, syncPause);
     el('setup-leaderboard-btn').addEventListener('click', openLeaderboardModal);
     el('game-leaderboard-btn').addEventListener('click', openLeaderboardModal);
     el('leaderboard-close-btn').addEventListener('click', closeLeaderboardModal);
@@ -380,8 +398,8 @@
         if (!rulesModal.hidden) closeRules();
         else if (!profileModal.hidden) closeProfileModal();
         else if (!leaderboardModal.hidden) closeLeaderboardModal();
-        else if (!deckModal.hidden) deckModal.hidden = true;
-        else if (settingsModal && !settingsModal.hidden) settingsModal.hidden = true;
+        else if (!deckModal.hidden) closeOverlay(deckModal);
+        else if (settingsModal && !settingsModal.hidden) closeOverlay(settingsModal);
       }
     });
 
