@@ -974,6 +974,8 @@
     document.querySelectorAll('.theme-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === chosen);
     });
+    const themeSeg = el('theme-seg');
+    if (themeSeg) themeSeg.dataset.theme = chosen;
     if (shouldPersist) persistTheme(chosen);
   }
 

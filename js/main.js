@@ -326,6 +326,8 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.hl-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
+        const hlSeg = el('hl-seg');
+        if (hlSeg) hlSeg.dataset.hl = btn.dataset.hl;
         BG.state.config.highlightMatches = btn.dataset.hl === '1';
       });
     });

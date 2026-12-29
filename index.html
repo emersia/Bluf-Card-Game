@@ -42,17 +42,19 @@
             <span>Computer opponents</span>
             <span class="value" id="opp-value">3</span>
           </div>
-          <div class="pill-slider-wrap is-segmented" id="opp-slider-wrap" style="--seg-count: 4; --seg-pos: 1;">
+          <div class="pill-slider-wrap is-segmented" id="opp-slider-wrap" style="--seg-count: 6; --seg-pos: 1;">
             <div class="pill-track" aria-hidden="true">
               <div class="pill-thumb-chip"></div>
-              <div class="pill-stops pill-stops-4" id="opp-stops">
+              <div class="pill-stops pill-stops-6" id="opp-stops">
                 <span class="pill-stop" data-val="2">2</span>
                 <span class="pill-stop active" data-val="3">3</span>
                 <span class="pill-stop" data-val="4">4</span>
                 <span class="pill-stop" data-val="5">5</span>
+                <span class="pill-stop" data-val="6">6</span>
+                <span class="pill-stop" data-val="7">7</span>
               </div>
             </div>
-            <input type="range" class="pill-range" id="opp-slider" min="2" max="5" step="1" value="3" aria-label="Computer opponents" />
+            <input type="range" class="pill-range" id="opp-slider" min="2" max="7" step="1" value="3" aria-label="Computer opponents" />
           </div>
         </div>
 
@@ -333,28 +335,30 @@
     <div class="overlay-panel settings-modal-panel" id="settings-modal-panel">
       <div class="modal-header">
         <h2>Settings</h2>
-        <button type="button" id="settings-close-btn">Done</button>
+        <button type="button" id="settings-close-btn" class="settings-done-btn">Done</button>
       </div>
-      <div class="modal-body">
-        <div class="field setting-inline-row">
+      <div class="modal-body settings-modal-body">
+        <div class="settings-group settings-inline-group">
           <span class="setting-inline-label">Highlight my playable cards</span>
-          <div class="hl-toggle-group" role="group" aria-label="Highlight my playable cards">
+          <div class="hl-seg" id="hl-seg" data-hl="1" role="group" aria-label="Highlight my playable cards">
+            <div class="seg-chip" aria-hidden="true"></div>
             <button type="button" class="hl-btn active" data-hl="1">On</button>
             <button type="button" class="hl-btn" data-hl="0">Off</button>
           </div>
         </div>
 
-        <div class="field">
-          <div class="field-label"><span>Theme</span></div>
-          <div class="theme-row">
+        <div class="settings-group">
+          <div class="field-label compact-label"><span>Theme</span></div>
+          <div class="theme-seg" id="theme-seg" data-theme="felt" role="group" aria-label="Theme">
+            <div class="seg-chip" aria-hidden="true"></div>
             <button type="button" class="theme-btn active" data-theme="felt">Casino Felt</button>
             <button type="button" class="theme-btn" data-theme="minimal">Minimalist</button>
             <button type="button" class="theme-btn" data-theme="retro">Retro</button>
           </div>
         </div>
 
-        <div class="field setting-last-field">
-          <div class="field-label"><span>Card deck</span></div>
+        <div class="settings-group">
+          <div class="field-label compact-label"><span>Card deck</span></div>
           <button type="button" id="deck-picker-btn" class="deck-picker-btn">
             <span id="deck-picker-label">Classic Illustrated</span>
             <span class="deck-picker-hint">Change &#9656;</span>
