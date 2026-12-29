@@ -153,6 +153,10 @@
       let didMove = false;
       let lastPos = 0;
 
+      wrap.setAttribute('draggable', 'false');
+      wrap.addEventListener('dragstart', (e) => e.preventDefault());
+      wrap.addEventListener('selectstart', (e) => e.preventDefault());
+
       wrap.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
@@ -220,6 +224,10 @@
       let startX = 0;
       let didMove = false;
       let lastT = 0;
+
+      wrap.setAttribute('draggable', 'false');
+      wrap.addEventListener('dragstart', (e) => e.preventDefault());
+      wrap.addEventListener('selectstart', (e) => e.preventDefault());
 
       wrap.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;

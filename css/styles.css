@@ -13,7 +13,29 @@
   --dur-med: 220ms;
 }
 
-/* Base touch responsiveness: zero tap delay and no grey highlight flash. */
+/* Base touch responsiveness: zero tap delay, no blue/grey tap flash, no selection or drag ghost. */
+button,
+button *,
+input[type="range"],
+input[type="checkbox"],
+label,
+label *,
+.deck-option,
+.deck-option *,
+.card,
+.card *,
+.pill-slider-wrap,
+.pill-slider-wrap *,
+.intel-slider-wrap,
+.intel-slider-wrap * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
 button,
 input[type="range"],
 input[type="checkbox"],
@@ -21,7 +43,14 @@ label,
 .deck-option,
 #player-hand .card {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keep focus outlines strictly for keyboard navigation, never mouse/touch taps. */
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+.pill-slider-wrap:focus:not(:focus-visible),
+.intel-slider-wrap:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Resolution scaling: 1rem = 16px at 1920x1080 design size. */
