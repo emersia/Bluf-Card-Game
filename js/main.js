@@ -66,7 +66,10 @@
     const wrap = el('intel-slider-wrap');
     if (slider) slider.value = String(n);
     if (lbl) lbl.textContent = `${n}%`;
-    if (wrap) wrap.dataset.zone = n < 50 ? 'casual' : 'smart';
+    if (wrap) {
+      wrap.dataset.zone = n < 50 ? 'casual' : 'smart';
+      wrap.style.setProperty('--fill-pct', `${n}%`);
+    }
     if (persist) {
       try {
         window.localStorage.setItem(CUSTOM_INTEL_STORAGE_KEY, String(n));
@@ -128,19 +131,107 @@
     updateOpp();
     updateSpeed();
 
-    // Disable fill transition while actively dragging for zero-lag tracking; re-enable on release so taps glide.
-    document.querySelectorAll('.pill-slider-wrap, .intel-slider-wrap').forEach((wrap) => {
-      const input = wrap.querySelector('input[type="range"]');
-      if (!input) return;
-      const startDrag = () => wrap.classList.add('is-dragging');
-      const endDrag = () => wrap.classList.remove('is-dragging');
-      input.addEventListener('pointerdown', startDrag);
-      input.addEventListener('pointerup', endDrag);
-      input.addEventListener('pointercancel', endDrag);
-      input.addEventListener('touchstart', startDrag, { passive: true });
-      input.addEventListener('touchend', endDrag);
-      input.addEventListener('touchcancel', endDrag);
-      input.addEventListener('blur', endDrag);
+    // Custom Pointer Events fluid drag controller with snap-on-release.
+    const bindFluidSlider = ({ wrap, input, onPreview, onCommit }) => {
+      if (!wrap || !input) return;
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const step = Number(input.step) || 1;
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const snapVal = (t) => {
+        const raw = min + t * (max - min);
+        return Math.max(min, Math.min(max, min + Math.round((raw - min) / step) * step));
+      };
+      const fracFromEvent = (e) => {
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width) return 0;
+        return clamp01((e.clientX - rect.left) / rect.width);
+      };
+
+      let activePointerId = null;
+      let startX = 0;
+      let didMove = false;
+      let lastT = 0;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        didMove = false;
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        lastT = fracFromEvent(e);
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        if (!didMove && Math.abs(e.clientX - startX) > 3) {
+          didMove = true;
+          wrap.classList.add('is-dragging');
+        }
+        if (!didMove) return;
+        lastT = fracFromEvent(e);
+        wrap.style.setProperty('--fill-pct', `${(lastT * 100).toFixed(3)}%`);
+        onPreview(snapVal(lastT));
+      });
+
+      const finishDrag = (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+        activePointerId = null;
+        const snapped = snapVal(lastT);
+        if (didMove) {
+          // Re-enable smooth glide before snapping from the release pixel to the target stop.
+          wrap.classList.remove('is-dragging');
+          void wrap.offsetWidth;
+        }
+        input.value = String(snapped);
+        onCommit(snapped);
+      };
+
+      wrap.addEventListener('pointerup', finishDrag);
+      wrap.addEventListener('pointercancel', finishDrag);
+    };
+
+    const previewStops = (stopsEl, val) => {
+      if (!stopsEl) return;
+      stopsEl.querySelectorAll('.pill-stop').forEach((s) => {
+        s.classList.toggle('active', Number(s.dataset.val) === val);
+      });
+    };
+
+    bindFluidSlider({
+      wrap: oppWrap,
+      input: oppSlider,
+      onPreview: (v) => {
+        oppValue.textContent = String(v);
+        previewStops(oppStops, v);
+      },
+      onCommit: () => updateOpp(),
+    });
+
+    bindFluidSlider({
+      wrap: speedWrap,
+      input: speedSlider,
+      onPreview: (v) => {
+        speedValue.textContent = SPEED_LABELS[v - 1];
+        previewStops(speedStops, v);
+      },
+      onCommit: () => updateSpeed(),
+    });
+
+    const intelWrap = el('intel-slider-wrap');
+    const intelSlider = el('custom-intel-slider');
+    const intelValue = el('custom-intel-value');
+    bindFluidSlider({
+      wrap: intelWrap,
+      input: intelSlider,
+      onPreview: (v) => {
+        if (intelValue) intelValue.textContent = `${v}%`;
+        if (intelWrap) intelWrap.dataset.zone = v < 50 ? 'casual' : 'smart';
+      },
+      onCommit: (v) => applyCustomIntel(v, true),
     });
 
     document.querySelectorAll('.theme-btn').forEach((btn) => {
@@ -159,7 +250,6 @@
       btn.addEventListener('click', () => applyAiMode(btn.dataset.aiMode, true));
     });
 
-    const intelSlider = el('custom-intel-slider');
     if (intelSlider) {
       intelSlider.addEventListener('input', () => applyCustomIntel(intelSlider.value, true));
     }

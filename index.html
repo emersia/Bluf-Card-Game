@@ -52,6 +52,7 @@
                 <span class="pill-stop" data-val="5">5</span>
               </div>
             </div>
+            <div class="slider-pin" aria-hidden="true"></div>
             <input type="range" class="pill-range" id="opp-slider" min="2" max="5" step="1" value="3" aria-label="Computer opponents" />
           </div>
         </div>
@@ -72,6 +73,7 @@
                 <span class="pill-stop" data-val="5">Faster</span>
               </div>
             </div>
+            <div class="slider-pin" aria-hidden="true"></div>
             <input type="range" class="pill-range" id="speed-slider" min="1" max="5" step="1" value="3" aria-label="Game speed" />
           </div>
         </div>
@@ -88,12 +90,13 @@
             <span>Bot intelligence</span>
             <span class="value" id="custom-intel-value">65%</span>
           </div>
-          <div class="intel-slider-wrap" id="intel-slider-wrap" data-zone="smart">
+          <div class="intel-slider-wrap" id="intel-slider-wrap" data-zone="smart" style="--fill-pct: 65%;">
             <div class="intel-track" aria-hidden="true">
               <div class="intel-zone intel-zone-casual">Casual</div>
               <div class="intel-zone intel-zone-smart">Smart</div>
               <div class="intel-divider"></div>
             </div>
+            <div class="slider-pin" aria-hidden="true"></div>
             <input type="range" id="custom-intel-slider" min="0" max="100" step="5" value="65" aria-label="Bot intelligence percentage" />
           </div>
           <label class="intel-toggle">
