@@ -43,12 +43,22 @@
 
   function applyAiMode(mode, persist) {
     const chosen = VALID_AI_MODES.includes(mode) ? mode : 'classic';
+    const isCustom = chosen === 'custom';
     BG.state.config.aiMode = chosen;
     document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.aiMode === chosen);
     });
-    const panel = el('custom-intel-panel');
-    if (panel) panel.hidden = chosen !== 'custom';
+    const seg = el('ai-mode-seg');
+    if (seg) seg.dataset.mode = chosen;
+    const accordion = el('custom-intel-accordion');
+    if (accordion) {
+      accordion.classList.toggle('is-open', isCustom);
+      accordion.setAttribute('aria-hidden', isCustom ? 'false' : 'true');
+    }
+    const slider = el('custom-intel-slider');
+    const showBox = el('show-bot-intel');
+    if (slider) slider.tabIndex = isCustom ? 0 : -1;
+    if (showBox) showBox.tabIndex = isCustom ? 0 : -1;
     if (persist) {
       try {
         window.localStorage.setItem(AI_MODE_STORAGE_KEY, chosen);
@@ -289,6 +299,15 @@
     const intelWrap = el('intel-slider-wrap');
     const intelSlider = el('custom-intel-slider');
     const intelValue = el('custom-intel-value');
+    const intelDots = el('intel-dots');
+    if (intelDots && intelDots.children.length === 0) {
+      for (let i = 0; i <= 20; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'intel-dot' + (i === 10 ? ' is-mid' : '');
+        dot.style.left = `${i * 5}%`;
+        intelDots.appendChild(dot);
+      }
+    }
     bindFluidSlider({
       wrap: intelWrap,
       input: intelSlider,

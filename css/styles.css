@@ -235,7 +235,7 @@ input[type="range"] {
   gap: 0.5rem;
 }
 
-.theme-btn, .hl-btn, .ai-mode-btn {
+.theme-btn, .hl-btn {
   flex: 1;
   padding: 0.625rem;
   border: 0.0625rem solid var(--panel-border);
@@ -248,14 +248,104 @@ input[type="range"] {
   transition: all 0.15s;
 }
 body.theme-retro .theme-btn,
-body.theme-retro .hl-btn,
-body.theme-retro .ai-mode-btn { border-radius: 0; }
-.theme-btn:hover, .hl-btn:hover, .ai-mode-btn:hover { background: var(--accent-soft); }
-.theme-btn.active, .hl-btn.active, .ai-mode-btn.active {
+body.theme-retro .hl-btn { border-radius: 0; }
+.theme-btn:hover, .hl-btn:hover { background: var(--accent-soft); }
+.theme-btn.active, .hl-btn.active {
   background: var(--accent);
   color: var(--btn-fg);
   border-color: var(--accent);
   font-weight: bold;
+}
+
+/* ---- Sliding gold chip segmented toggle (Difficulty level) ---- */
+.ai-mode-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border: 0.0625rem solid var(--panel-border);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+body.theme-minimal .ai-mode-seg { background: rgba(120, 132, 145, 0.14); }
+body.theme-retro .ai-mode-seg {
+  border-width: 0.125rem;
+  background: rgba(122, 101, 67, 0.16);
+}
+
+.ai-mode-chip {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  z-index: 0;
+  width: calc(50% - 3px);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transform: translateX(0);
+  transition: transform var(--dur-med) var(--ease-ios);
+  will-change: transform;
+  pointer-events: none;
+}
+.ai-mode-seg[data-mode="custom"] .ai-mode-chip {
+  transform: translateX(100%);
+}
+body.theme-minimal .ai-mode-chip {
+  background: #c99722;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+body.theme-retro .ai-mode-chip {
+  background: #b8891e;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.ai-mode-btn {
+  position: relative;
+  z-index: 1;
+  padding: 0.5rem 0.625rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.72;
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-ios);
+}
+.ai-mode-btn.active {
+  color: #1a2416;
+  opacity: 1;
+  font-weight: 800;
+}
+body.theme-minimal .ai-mode-btn.active { color: #111111; }
+body.theme-retro .ai-mode-btn.active   { color: #241208; }
+body.theme-retro .ai-mode-btn          { border-width: 0; }
+
+/* Smooth GPU-friendly accordion wrapper for #custom-intel-panel */
+.intel-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--dur-med) var(--ease-ios),
+    opacity var(--dur-med) var(--ease-ios),
+    transform var(--dur-med) var(--ease-ios);
+}
+.intel-accordion.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.intel-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .setup-slider-group,
@@ -272,14 +362,6 @@ body.theme-retro .ai-mode-btn { border-radius: 0; }
 }
 .custom-intel-panel {
   margin-top: 0.55rem;
-  transform-origin: top center;
-}
-.custom-intel-panel:not([hidden]) {
-  animation: panelReveal var(--dur-med) var(--ease-ios) both;
-}
-@keyframes panelReveal {
-  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 body.theme-minimal .setup-slider-group,
 body.theme-minimal .custom-intel-panel { background: #f3f3f1; }
@@ -438,28 +520,88 @@ body.theme-retro .intel-track {
   letter-spacing: 0.06rem;
   text-transform: uppercase;
   font-weight: 600;
-  opacity: 0.6;
-  transform: scale(1);
-  transition: background-color var(--dur-fast) ease, opacity var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-ios);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .intel-zone-casual { background: var(--intel-casual-bg); }
 .intel-zone-smart  { background: var(--intel-smart-bg); }
 
+.intel-zone-label {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  opacity: 0.6;
+  transform: scale(1);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-ios);
+}
+
 .intel-slider-wrap[data-zone="casual"] .intel-zone-casual {
   background: var(--intel-casual-active-bg);
-  opacity: 1;
   font-weight: 800;
+}
+.intel-slider-wrap[data-zone="casual"] .intel-zone-casual .intel-zone-label {
+  opacity: 1;
   transform: scale(1.06);
 }
 .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   background: var(--intel-smart-active-bg);
   color: var(--accent);
-  opacity: 1;
   font-weight: 800;
+}
+.intel-slider-wrap[data-zone="smart"] .intel-zone-smart .intel-zone-label {
+  opacity: 1;
   transform: scale(1.06);
 }
 body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   color: #8a640e;
+}
+
+/* 21 subtle dot markers (every 5% from 0% to 100%) behind labels, aligned with .slider-pin */
+.intel-dots {
+  position: absolute;
+  left: 3px;   /* 1px track border + 3px = 4px, matching .slider-pin clamp */
+  right: 3px;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+body.theme-retro .intel-dots {
+  left: 2px;   /* 2px track border + 2px = 4px */
+  right: 2px;
+}
+.intel-dot {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #f4e9c1;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.intel-dot.is-mid {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  opacity: 0.9;
+}
+body.theme-minimal .intel-dot {
+  background: #111111;
+  opacity: 0.2;
+}
+body.theme-minimal .intel-dot.is-mid {
+  background: #b98a1e;
+  opacity: 0.9;
+}
+body.theme-retro .intel-dot {
+  border-radius: 0;
+  background: #3d2313;
+  opacity: 0.28;
+}
+body.theme-retro .intel-dot.is-mid {
+  background: #8b3a1f;
+  opacity: 0.9;
 }
 
 .intel-divider {
@@ -471,6 +613,7 @@ body.theme-minimal .intel-slider-wrap[data-zone="smart"] .intel-zone-smart {
   transform: translateX(-50%);
   background: var(--panel-border);
   opacity: 0.95;
+  z-index: 1;
 }
 
 /* Invisible 44px tall hit band over the sleek 32px pill for easy finger targeting */
