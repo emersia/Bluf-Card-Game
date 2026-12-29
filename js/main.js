@@ -103,13 +103,12 @@
     const speedWrap = el('speed-slider-wrap');
     const speedStops = el('speed-stops');
 
-    const syncPillSlider = (slider, wrap, stopsEl) => {
+    const syncSegmented = (slider, wrap, stopsEl) => {
       if (!slider) return;
       const min = Number(slider.min);
-      const max = Number(slider.max);
       const val = Number(slider.value);
-      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
-      if (wrap) wrap.style.setProperty('--fill-pct', `${pct}%`);
+      const pos = val - min;
+      if (wrap) wrap.style.setProperty('--seg-pos', String(pos));
       if (stopsEl) {
         stopsEl.querySelectorAll('.pill-stop').forEach((s) => {
           s.classList.toggle('active', Number(s.dataset.val) === val);
@@ -119,11 +118,11 @@
 
     const updateOpp = () => {
       oppValue.textContent = oppSlider.value;
-      syncPillSlider(oppSlider, oppWrap, oppStops);
+      syncSegmented(oppSlider, oppWrap, oppStops);
     };
     const updateSpeed = () => {
       speedValue.textContent = SPEED_LABELS[Number(speedSlider.value) - 1];
-      syncPillSlider(speedSlider, speedWrap, speedStops);
+      syncSegmented(speedSlider, speedWrap, speedStops);
     };
 
     oppSlider.addEventListener('input', updateOpp);
@@ -131,7 +130,76 @@
     updateOpp();
     updateSpeed();
 
-    // Custom Pointer Events fluid drag controller with snap-on-release.
+    // Fluid Pointer Events controller for segmented gold chips (Opponents & Speed).
+    const bindFluidSegmented = ({ wrap, input, stopsEl, onPreview, onCommit }) => {
+      if (!wrap || !input) return;
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const count = max - min + 1;
+
+      const posFromEvent = (e) => {
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width) return 0;
+        const innerLeft = rect.left + 3;
+        const innerW = Math.max(1, rect.width - 6);
+        const frac = (e.clientX - innerLeft) / innerW;
+        return Math.max(0, Math.min(count - 1, frac * count - 0.5));
+      };
+
+      const snapFromPos = (pos) => Math.max(min, Math.min(max, min + Math.round(pos)));
+
+      let activePointerId = null;
+      let startX = 0;
+      let didMove = false;
+      let lastPos = 0;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        didMove = false;
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        lastPos = posFromEvent(e);
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        if (!didMove && Math.abs(e.clientX - startX) > 3) {
+          didMove = true;
+          wrap.classList.add('is-dragging');
+        }
+        if (!didMove) return;
+        lastPos = posFromEvent(e);
+        wrap.style.setProperty('--seg-pos', lastPos.toFixed(4));
+        const nearest = snapFromPos(lastPos);
+        if (stopsEl) {
+          stopsEl.querySelectorAll('.pill-stop').forEach((s) => {
+            s.classList.toggle('active', Number(s.dataset.val) === nearest);
+          });
+        }
+        onPreview(nearest);
+      });
+
+      const finishDrag = (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+        activePointerId = null;
+        const snapped = snapFromPos(lastPos);
+        if (didMove) {
+          wrap.classList.remove('is-dragging');
+          void wrap.offsetWidth;
+        }
+        input.value = String(snapped);
+        onCommit(snapped);
+      };
+
+      wrap.addEventListener('pointerup', finishDrag);
+      wrap.addEventListener('pointercancel', finishDrag);
+    };
+
+    // Custom Pointer Events fluid drag controller with snap-on-release (Bot intelligence pin slider).
     const bindFluidSlider = ({ wrap, input, onPreview, onCommit }) => {
       if (!wrap || !input) return;
       const min = Number(input.min);
@@ -194,30 +262,19 @@
       wrap.addEventListener('pointercancel', finishDrag);
     };
 
-    const previewStops = (stopsEl, val) => {
-      if (!stopsEl) return;
-      stopsEl.querySelectorAll('.pill-stop').forEach((s) => {
-        s.classList.toggle('active', Number(s.dataset.val) === val);
-      });
-    };
-
-    bindFluidSlider({
+    bindFluidSegmented({
       wrap: oppWrap,
       input: oppSlider,
-      onPreview: (v) => {
-        oppValue.textContent = String(v);
-        previewStops(oppStops, v);
-      },
+      stopsEl: oppStops,
+      onPreview: (v) => { oppValue.textContent = String(v); },
       onCommit: () => updateOpp(),
     });
 
-    bindFluidSlider({
+    bindFluidSegmented({
       wrap: speedWrap,
       input: speedSlider,
-      onPreview: (v) => {
-        speedValue.textContent = SPEED_LABELS[v - 1];
-        previewStops(speedStops, v);
-      },
+      stopsEl: speedStops,
+      onPreview: (v) => { speedValue.textContent = SPEED_LABELS[v - 1]; },
       onCommit: () => updateSpeed(),
     });
 
