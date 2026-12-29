@@ -63,8 +63,10 @@
     BG.state.config.customIntel = n;
     const slider = el('custom-intel-slider');
     const lbl = el('custom-intel-value');
+    const wrap = el('intel-slider-wrap');
     if (slider) slider.value = String(n);
     if (lbl) lbl.textContent = `${n}%`;
+    if (wrap) wrap.dataset.zone = n < 50 ? 'casual' : 'smart';
     if (persist) {
       try {
         window.localStorage.setItem(CUSTOM_INTEL_STORAGE_KEY, String(n));
@@ -91,15 +93,40 @@
   function setupWiring() {
     const oppSlider = el('opp-slider');
     const oppValue = el('opp-value');
+    const oppWrap = el('opp-slider-wrap');
+    const oppStops = el('opp-stops');
     const speedSlider = el('speed-slider');
     const speedValue = el('speed-value');
+    const speedWrap = el('speed-slider-wrap');
+    const speedStops = el('speed-stops');
 
-    oppSlider.addEventListener('input', () => {
+    const syncPillSlider = (slider, wrap, stopsEl) => {
+      if (!slider) return;
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const val = Number(slider.value);
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      if (wrap) wrap.style.setProperty('--fill-pct', `${pct}%`);
+      if (stopsEl) {
+        stopsEl.querySelectorAll('.pill-stop').forEach((s) => {
+          s.classList.toggle('active', Number(s.dataset.val) === val);
+        });
+      }
+    };
+
+    const updateOpp = () => {
       oppValue.textContent = oppSlider.value;
-    });
-    speedSlider.addEventListener('input', () => {
+      syncPillSlider(oppSlider, oppWrap, oppStops);
+    };
+    const updateSpeed = () => {
       speedValue.textContent = SPEED_LABELS[Number(speedSlider.value) - 1];
-    });
+      syncPillSlider(speedSlider, speedWrap, speedStops);
+    };
+
+    oppSlider.addEventListener('input', updateOpp);
+    speedSlider.addEventListener('input', updateSpeed);
+    updateOpp();
+    updateSpeed();
 
     document.querySelectorAll('.theme-btn').forEach((btn) => {
       btn.addEventListener('click', () => BG.ui.setTheme(btn.dataset.theme, true));
@@ -139,6 +166,21 @@
         deckKey: BG.state.config.deckKey,
       });
     });
+
+    const settingsModal = el('settings-modal');
+    const settingsBtn = el('settings-btn');
+    const settingsCloseBtn = el('settings-close-btn');
+    if (settingsBtn && settingsModal) {
+      settingsBtn.addEventListener('click', () => { settingsModal.hidden = false; });
+    }
+    if (settingsCloseBtn && settingsModal) {
+      settingsCloseBtn.addEventListener('click', () => { settingsModal.hidden = true; });
+    }
+    if (settingsModal) {
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.hidden = true;
+      });
+    }
 
     const deckModal = el('deck-modal');
     el('deck-picker-btn').addEventListener('click', () => {
@@ -339,6 +381,7 @@
         else if (!profileModal.hidden) closeProfileModal();
         else if (!leaderboardModal.hidden) closeLeaderboardModal();
         else if (!deckModal.hidden) deckModal.hidden = true;
+        else if (settingsModal && !settingsModal.hidden) settingsModal.hidden = true;
       }
     });
 

@@ -36,20 +36,45 @@
         </button>
       </div>
 
-      <div class="field">
-        <div class="field-label">
-          <span>Computer opponents</span>
-          <span class="value" id="opp-value">3</span>
+      <div class="field setup-slider-group">
+        <div class="slider-group-item">
+          <div class="field-label compact-label">
+            <span>Computer opponents</span>
+            <span class="value" id="opp-value">3</span>
+          </div>
+          <div class="pill-slider-wrap" id="opp-slider-wrap" style="--fill-pct: 33.333%;">
+            <div class="pill-track" aria-hidden="true">
+              <div class="pill-fill"></div>
+              <div class="pill-stops pill-stops-4" id="opp-stops">
+                <span class="pill-stop" data-val="2">2</span>
+                <span class="pill-stop active" data-val="3">3</span>
+                <span class="pill-stop" data-val="4">4</span>
+                <span class="pill-stop" data-val="5">5</span>
+              </div>
+            </div>
+            <input type="range" class="pill-range" id="opp-slider" min="2" max="5" step="1" value="3" aria-label="Computer opponents" />
+          </div>
         </div>
-        <input type="range" id="opp-slider" min="2" max="5" value="3" />
-      </div>
 
-      <div class="field">
-        <div class="field-label">
-          <span>Game speed</span>
-          <span class="value" id="speed-value">Normal</span>
+        <div class="slider-group-item">
+          <div class="field-label compact-label">
+            <span>Game speed</span>
+            <span class="value" id="speed-value">Normal</span>
+          </div>
+          <div class="pill-slider-wrap" id="speed-slider-wrap" style="--fill-pct: 50%;">
+            <div class="pill-track" aria-hidden="true">
+              <div class="pill-fill"></div>
+              <div class="pill-stops pill-stops-5" id="speed-stops">
+                <span class="pill-stop" data-val="1">Slower</span>
+                <span class="pill-stop" data-val="2">Slow</span>
+                <span class="pill-stop active" data-val="3">Normal</span>
+                <span class="pill-stop" data-val="4">Fast</span>
+                <span class="pill-stop" data-val="5">Faster</span>
+              </div>
+            </div>
+            <input type="range" class="pill-range" id="speed-slider" min="1" max="5" step="1" value="3" aria-label="Game speed" />
+          </div>
         </div>
-        <input type="range" id="speed-slider" min="1" max="5" value="3" />
       </div>
 
       <div class="field">
@@ -63,7 +88,14 @@
             <span>Bot intelligence</span>
             <span class="value" id="custom-intel-value">65%</span>
           </div>
-          <input type="range" id="custom-intel-slider" min="0" max="100" step="5" value="65" />
+          <div class="intel-slider-wrap" id="intel-slider-wrap" data-zone="smart">
+            <div class="intel-track" aria-hidden="true">
+              <div class="intel-zone intel-zone-casual">Casual</div>
+              <div class="intel-zone intel-zone-smart">Smart</div>
+              <div class="intel-divider"></div>
+            </div>
+            <input type="range" id="custom-intel-slider" min="0" max="100" step="5" value="65" aria-label="Bot intelligence percentage" />
+          </div>
           <label class="intel-toggle">
             <input type="checkbox" id="show-bot-intel" />
             <span>Show bot % on table</span>
@@ -71,30 +103,16 @@
         </div>
       </div>
 
-      <div class="field">
-        <div class="field-label"><span>Highlight my playable cards</span></div>
-        <div class="theme-row">
-          <button type="button" class="hl-btn active" data-hl="1">On</button>
-          <button type="button" class="hl-btn" data-hl="0">Off</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-label"><span>Theme</span></div>
-        <div class="theme-row">
-          <button type="button" class="theme-btn active" data-theme="felt">Casino Felt</button>
-          <button type="button" class="theme-btn" data-theme="minimal">Minimalist</button>
-          <button type="button" class="theme-btn" data-theme="retro">Retro</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-label"><span>Card deck</span></div>
-        <button type="button" id="deck-picker-btn" class="deck-picker-btn">
-          <span id="deck-picker-label">Classic Illustrated</span>
-          <span class="deck-picker-hint">Change &#9656;</span>
-        </button>
-      </div>
+      <button type="button" id="settings-btn" class="settings-open-btn">
+        <span class="settings-btn-left">
+          <svg class="settings-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </span>
+        <span class="settings-btn-hint">Theme &middot; Deck &middot; Highlight &#9656;</span>
+      </button>
 
       <button id="deal-btn" type="button">DEAL</button>
       <div class="setup-secondary-row">
@@ -298,6 +316,42 @@
         <div class="lb-footer-row">
           <button type="button" id="lb-open-profiles-btn" class="action ghost compact-btn">Manage Profiles</button>
           <button type="button" id="lb-clear-ai-btn" class="action ghost compact-btn">Clear AI Records</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="settings-modal" class="overlay" hidden>
+    <div class="overlay-panel settings-modal-panel" id="settings-modal-panel">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button type="button" id="settings-close-btn">Done</button>
+      </div>
+      <div class="modal-body">
+        <div class="field setting-inline-row">
+          <span class="setting-inline-label">Highlight my playable cards</span>
+          <div class="hl-toggle-group" role="group" aria-label="Highlight my playable cards">
+            <button type="button" class="hl-btn active" data-hl="1">On</button>
+            <button type="button" class="hl-btn" data-hl="0">Off</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Theme</span></div>
+          <div class="theme-row">
+            <button type="button" class="theme-btn active" data-theme="felt">Casino Felt</button>
+            <button type="button" class="theme-btn" data-theme="minimal">Minimalist</button>
+            <button type="button" class="theme-btn" data-theme="retro">Retro</button>
+          </div>
+        </div>
+
+        <div class="field setting-last-field">
+          <div class="field-label"><span>Card deck</span></div>
+          <button type="button" id="deck-picker-btn" class="deck-picker-btn">
+            <span id="deck-picker-label">Classic Illustrated</span>
+            <span class="deck-picker-hint">Change &#9656;</span>
+          </button>
         </div>
       </div>
     </div>
