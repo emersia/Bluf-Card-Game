@@ -2280,39 +2280,59 @@ body.theme-retro #player-dock {
   justify-content: center;
   gap: 0.7rem;
   padding: 0.34rem 0.95rem 0.36rem;
-  margin-bottom: calc(var(--dock-border-w) * -1);
+  margin-bottom: 0;
   max-width: calc(100% - 2rem);
   background: var(--dock-bg);
   border: var(--dock-border-w) solid var(--dock-border);
   border-bottom: none;
   border-radius: 12px 12px 0 0;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.14);
-  transition: box-shadow var(--dur-med) var(--ease-ios), border-color var(--dur-fast) ease;
+  transition: border-color var(--dur-fast) ease;
 }
-/* Opaque bottom strip merges the tab cleanly into #player-area's top border / active ring */
+/* Outer shadow / active ring sits flush at bottom: 0 with zero downward overhang */
+#player-tab::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--dock-border-w) * -1);
+  left: calc(var(--dock-border-w) * -1);
+  right: calc(var(--dock-border-w) * -1);
+  bottom: 0;
+  border-radius: inherit;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.14);
+  clip-path: inset(-1rem -1rem 0 -1rem);
+  pointer-events: none;
+  z-index: -1;
+  transition: box-shadow var(--dur-med) var(--ease-ios);
+}
+/* Opaque inner strip masks only the horizontal segment of #player-area's top border */
 #player-tab::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -0.2rem;
-  height: 0.3rem;
+  bottom: calc(var(--dock-border-w) * -1 - 0.0625rem);
+  height: calc(var(--dock-border-w) + 0.125rem);
   background: var(--dock-bg);
   pointer-events: none;
 }
-body.theme-minimal #player-tab {
+body.theme-minimal #player-tab::before {
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
 }
 body.theme-retro #player-tab {
   border-radius: 0;
+}
+body.theme-retro #player-tab::before {
   box-shadow: none;
 }
 #player-dock:has(#player-area.active) #player-tab {
   border-color: var(--accent);
+}
+#player-dock:has(#player-area.active) #player-tab::before {
   box-shadow: 0 0 0 0.125rem var(--accent);
 }
 body.theme-retro #player-dock:has(#player-area.active) #player-tab {
   border-color: #8b3a1f;
+}
+body.theme-retro #player-dock:has(#player-area.active) #player-tab::before {
   box-shadow: 0 0 0 0.125rem #8b3a1f;
 }
 
@@ -2389,7 +2409,7 @@ body.theme-retro .rank-chip {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 1.05rem 1rem 0.55rem;
+  padding: 1.3rem 1rem 0.55rem;
   margin: 0;
   background: var(--dock-bg);
   border: var(--dock-border-w) solid var(--dock-border);
@@ -2464,7 +2484,7 @@ body.theme-retro #player-area.active {
   transform: translateY(-0.25rem) scale(0.97);
 }
 #player-hand .card.selected {
-  transform: translateY(-14px);
+  transform: translateY(-10px);
   box-shadow:
     0 0 0 0.1875rem var(--gold),
     0 0 1.15rem 0.1875rem rgba(212, 175, 55, 0.48),
@@ -2483,7 +2503,7 @@ body.theme-retro #player-hand .card.selected {
     0.28rem 0.28rem 0 rgba(61, 35, 19, 0.35);
 }
 #player-area.myturn #player-hand .card.selected:active {
-  transform: translateY(-10px) scale(0.97);
+  transform: translateY(-7px) scale(0.97);
 }
 
 /* ============ CARDS ============ */
@@ -2901,7 +2921,7 @@ body.theme-retro #toast { border-radius: 0; }
   .rank-chip { padding: 0.14rem 0.4rem; font-size: 0.66rem; }
   #player-count-val { font-size: 0.92rem; }
   .tab-unit { font-size: 0.64rem; }
-  #player-area { padding: 1.05rem 0.55rem 0.5rem; }
+  #player-area { padding: 1.25rem 0.55rem 0.5rem; }
   #player-hand { width: 100%; }
   .deck-option { flex-direction: column; align-items: flex-start; }
   .deck-sample { width: 4.75rem; height: 6.65rem; }
