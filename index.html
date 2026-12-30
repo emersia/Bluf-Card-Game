@@ -133,17 +133,19 @@
   <!-- ============ GAME SCREEN ============ -->
   <div id="game-screen" hidden>
     <div id="table-top">
-      <span class="turn-info" id="turn-info"></span>
-      <div class="table-top-actions">
-        <button type="button" class="action ghost compact-btn" id="game-profile-btn">
+      <div class="turn-pill" id="turn-pill" data-turn="other">
+        <span class="turn-dot" aria-hidden="true"></span>
+        <span class="turn-info" id="turn-info"></span>
+      </div>
+      <div class="table-top-actions" role="toolbar" aria-label="Game controls">
+        <button type="button" class="action ghost hud-btn" id="game-profile-btn">
           <span id="game-profile-avatar" class="avatar-dot avatar-xs">♠</span>
           <span id="game-profile-name">Player 1</span>
         </button>
-        <button type="button" class="action ghost compact-btn" id="game-leaderboard-btn">RANKS</button>
-        <button type="button" class="action ghost" id="quit-btn">GAME SETUP</button>
+        <button type="button" class="action ghost hud-btn" id="game-leaderboard-btn">RANKS</button>
+        <button type="button" class="action ghost hud-btn" id="quit-btn">GAME SETUP</button>
       </div>
     </div>
-    <div id="game-title-banner">BULLSHIT</div>
 
     <div id="table-stage">
       <div id="opponents-row"></div>

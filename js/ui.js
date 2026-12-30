@@ -351,9 +351,39 @@
     const cur = s.players[s.turnIndex];
     const who = cur ? (cur.isHuman ? 'Your turn' : `${cur.name}'s turn`) : '';
     el('turn-info').textContent = `Turn ${s.turnCounter}  •  ${who}`;
+    const pill = el('turn-pill');
+    if (pill) pill.dataset.turn = cur && cur.isHuman ? 'human' : 'other';
+  }
+
+  let openFlavorPlayerIdx = null;
+  let flavorListenersBound = false;
+
+  function ensureFlavorListeners() {
+    if (flavorListenersBound) return;
+    flavorListenersBound = true;
+    document.addEventListener('click', (e) => {
+      const opp = e.target.closest ? e.target.closest('.opponent') : null;
+      if (!opp) {
+        if (openFlavorPlayerIdx !== null) {
+          openFlavorPlayerIdx = null;
+          document.querySelectorAll('.opponent.is-info-open').forEach((el) => el.classList.remove('is-info-open'));
+        }
+        return;
+      }
+      const idx = opp.dataset.playerIdx;
+      const willOpen = openFlavorPlayerIdx !== idx;
+      document.querySelectorAll('.opponent.is-info-open').forEach((el) => el.classList.remove('is-info-open'));
+      if (willOpen) {
+        openFlavorPlayerIdx = idx;
+        opp.classList.add('is-info-open');
+      } else {
+        openFlavorPlayerIdx = null;
+      }
+    });
   }
 
   function renderOpponents() {
+    ensureFlavorListeners();
     const s = state();
     const row = el('opponents-row');
     const oppCount = Math.max(0, s.players.length - 1);
@@ -362,34 +392,65 @@
     for (let i = 1; i < s.players.length; i++) {
       const p = s.players[i];
       const div = document.createElement('div');
+      const idxStr = String(i);
       div.className =
         'opponent' +
         (s.turnIndex === i ? ' active' : '') +
-        (s.winner === i ? ' winner' : '');
-      div.dataset.playerIdx = String(i);
+        (s.winner === i ? ' winner' : '') +
+        (openFlavorPlayerIdx === idxStr ? ' is-info-open' : '');
+      div.dataset.playerIdx = idxStr;
       div.dataset.seat = String(i - 1);
 
-      const nameRow = document.createElement('div');
-      nameRow.className = 'name-row';
-      const nameEl = document.createElement('span');
-      nameEl.className = 'name';
-      nameEl.textContent = p.name;
-      nameRow.appendChild(nameEl);
-      div.appendChild(nameRow);
-
-      const vibe = document.createElement('div');
-      vibe.className = 'vibe';
       const showPct =
         s.config.aiMode === 'custom' &&
         s.config.showBotIntel &&
         p.personality &&
         typeof p.personality.intelligence === 'number';
-      if (showPct && p.personality.tierLabel && p.personality.archetypeVibe) {
-        vibe.textContent = `${p.personality.tierLabel} (${p.personality.intelligence}%) · ${p.personality.archetypeVibe}`;
-      } else {
-        vibe.textContent = p.personality.vibe;
+      const flavorText =
+        showPct && p.personality.tierLabel && p.personality.archetypeVibe
+          ? `${p.personality.tierLabel} (${p.personality.intelligence}%) · ${p.personality.archetypeVibe}`
+          : p.personality.vibe;
+      div.dataset.flavor = flavorText;
+      div.setAttribute('aria-label', `${p.name}, ${p.hand.length} card${p.hand.length === 1 ? '' : 's'}, ${flavorText}`);
+
+      // Inner group hugs the card stack width so [dot + Name] and [XX% intelligence] align directly above the cards.
+      const inner = document.createElement('div');
+      inner.className = 'opp-inner';
+
+      const nameRow = document.createElement('div');
+      nameRow.className = 'name-row';
+
+      const nameGroup = document.createElement('div');
+      nameGroup.className = 'name-group';
+      const dot = document.createElement('span');
+      dot.className = 'opp-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      nameGroup.appendChild(dot);
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'name';
+      nameEl.textContent = p.name;
+      nameGroup.appendChild(nameEl);
+      nameRow.appendChild(nameGroup);
+
+      if (showPct) {
+        const pctBadge = document.createElement('span');
+        pctBadge.className = 'intel-pct-badge';
+        const fullTxt = document.createElement('span');
+        fullTxt.className = 'intel-pct-full';
+        fullTxt.textContent = `${p.personality.intelligence}% intelligence`;
+        const shortTxt = document.createElement('span');
+        shortTxt.className = 'intel-pct-short';
+        shortTxt.textContent = `${p.personality.intelligence}% intel`;
+        pctBadge.appendChild(fullTxt);
+        pctBadge.appendChild(shortTxt);
+        nameRow.appendChild(pctBadge);
       }
-      div.appendChild(vibe);
+      inner.appendChild(nameRow);
+
+      // Wrapper holds .mini-stack (pure card children for animations) + floating count pill.
+      const stackWrap = document.createElement('div');
+      stackWrap.className = 'mini-stack-wrap';
 
       const stack = document.createElement('div');
       stack.className = 'mini-stack';
@@ -399,12 +460,14 @@
         back.style.left = k * 5 + 'px';
         stack.appendChild(back);
       }
-      div.appendChild(stack);
+      stackWrap.appendChild(stack);
 
-      const count = document.createElement('div');
-      count.className = 'hand-count';
-      count.textContent = `${p.hand.length} card${p.hand.length === 1 ? '' : 's'}`;
-      div.appendChild(count);
+      const countBadge = document.createElement('span');
+      countBadge.className = 'stack-count-badge';
+      countBadge.textContent = String(p.hand.length);
+      stackWrap.appendChild(countBadge);
+      inner.appendChild(stackWrap);
+      div.appendChild(inner);
 
       const badges = document.createElement('div');
       badges.className = 'badges';
@@ -434,7 +497,7 @@
     if (s.phase === 'gameOver') {
       rr.innerHTML = '&nbsp;';
     } else {
-      rr.innerHTML = `Required rank: <b>${RANK_SINGULAR[s.currentRank]}</b>`;
+      rr.innerHTML = `<span class="req-prefix">Required rank:</span> <b>${RANK_SINGULAR[s.currentRank]}</b>`;
     }
 
     const stack = el('discard-stack');
