@@ -631,10 +631,13 @@
     const h = BG.engine.humanPlayer();
     if (!h) return;
 
-    el('player-count-val').textContent = String(h.hand.length);
+    const count = h.hand.length;
+    el('player-count-val').textContent = String(count);
+    const unitEl = el('player-count-unit');
+    if (unitEl) unitEl.textContent = count === 1 ? 'card' : 'cards';
     el('player-upcoming-val').innerHTML = humanUpcomingRanks(3)
-      .map((r) => RANK_SINGULAR[r])
-      .join('<br>');
+      .map((r) => `<span class="rank-chip">${RANK_SINGULAR[r]}</span>`)
+      .join('');
 
     const area = el('player-area');
     const myTurn = s.phase === 'humanPlay' && s.turnIndex === 0 && s.winner === null;

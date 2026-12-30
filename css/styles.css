@@ -1081,32 +1081,7 @@ body.theme-retro .deck-sample { border-radius: 0.1875rem; }
 .deck-choose-btn:hover { background: var(--btn-hover); }
 body.theme-retro .deck-choose-btn { border-radius: 0; border: 0.125rem solid var(--panel-border); }
 
-/* ============ RULES BUTTON & MODAL ============ */
-#rules-btn {
-  position: fixed;
-  bottom: 0.95rem;
-  right: 1rem;
-  padding: 0.625rem 1.375rem;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  letter-spacing: 0.09375rem;
-  font-weight: bold;
-  background: var(--panel-bg);
-  color: var(--accent);
-  border: 0.0625rem solid var(--panel-border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.25);
-  z-index: 50;
-  transition: transform 0.15s, background 0.15s, color 0.15s;
-}
-body.theme-retro #rules-btn { border-radius: 0; }
-#rules-btn:hover {
-  transform: translateY(-0.125rem);
-  background: var(--accent);
-  color: var(--btn-fg);
-}
-
+/* ============ RULES MODAL ============ */
 #rules-panel { max-width: 42.5rem; }
 .rules-content section { margin-bottom: 1rem; }
 .rules-content h3 {
@@ -1310,14 +1285,21 @@ body.theme-retro #table-top button.hud-btn {
     font-size: 0.68rem;
   }
   #table-top button.hud-btn {
-    padding: 0 0.45rem;
-    font-size: 0.62rem;
+    padding: 0 0.42rem;
+    font-size: 0.6rem;
     letter-spacing: 0.02rem;
   }
   #game-profile-name {
-    max-width: 4.5rem;
+    max-width: 4rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+@media (max-width: 420px) {
+  #game-profile-name { display: none; }
+  #table-top button.hud-btn {
+    padding: 0 0.36rem;
+    font-size: 0.58rem;
   }
 }
 
@@ -2257,20 +2239,164 @@ body.theme-minimal .black-suit { color: #111; }
 body.theme-retro .red-suit { color: #c0392b; }
 body.theme-retro .black-suit { color: #1a0e05; }
 
-/* ============ PLAYER AREA (Step 5: Clean Solid Bottom Hand Dock) ============ */
+/* ============ PLAYER DOCK & ATTACHED FOLDER TAB (No glass/blur) ============ */
+#player-dock {
+  --dock-bg: #0d2314;
+  --dock-border: rgba(212, 175, 55, 0.36);
+  --dock-border-w: 0.0625rem;
+  --chip-bg: rgba(212, 175, 55, 0.14);
+  --chip-border: rgba(212, 175, 55, 0.3);
+  --chip-fg: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  margin-top: 0.1rem;
+}
+body.theme-minimal #player-dock {
+  --dock-bg: #ffffff;
+  --dock-border: #dcdcd8;
+  --chip-bg: #f2f2ee;
+  --chip-border: #dcdcd6;
+  --chip-fg: #18181b;
+}
+body.theme-retro #player-dock {
+  --dock-bg: #ecd7a1;
+  --dock-border: #8b3a1f;
+  --dock-border-w: 0.125rem;
+  --chip-bg: #e8c98a;
+  --chip-border: #8b3a1f;
+  --chip-fg: #3d2313;
+}
+
+#player-tab {
+  position: relative;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.34rem 0.95rem 0.36rem;
+  margin-bottom: calc(var(--dock-border-w) * -1);
+  max-width: calc(100% - 2rem);
+  background: var(--dock-bg);
+  border: var(--dock-border-w) solid var(--dock-border);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.14);
+  transition: box-shadow var(--dur-med) var(--ease-ios), border-color var(--dur-fast) ease;
+}
+/* Opaque bottom strip merges the tab cleanly into #player-area's top border / active ring */
+#player-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2rem;
+  height: 0.3rem;
+  background: var(--dock-bg);
+  pointer-events: none;
+}
+body.theme-minimal #player-tab {
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+}
+body.theme-retro #player-tab {
+  border-radius: 0;
+  box-shadow: none;
+}
+#player-dock:has(#player-area.active) #player-tab {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.125rem var(--accent);
+}
+body.theme-retro #player-dock:has(#player-area.active) #player-tab {
+  border-color: #8b3a1f;
+  box-shadow: 0 0 0 0.125rem #8b3a1f;
+}
+
+.tab-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+.tab-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09rem;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.rank-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg);
+  border: 0.0625rem solid var(--chip-border);
+  color: var(--chip-fg);
+  font-family: var(--heading-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02rem;
+  white-space: nowrap;
+}
+body.theme-retro .rank-chip {
+  border-radius: 0;
+  border-width: 0.0625rem;
+}
+
+.tab-divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--dock-border);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+#player-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  font-family: var(--heading-font);
+  color: var(--accent);
+  line-height: 1;
+}
+#player-count-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02rem;
+}
+.tab-unit {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03rem;
+  opacity: 0.78;
+}
+
+/* ============ PLAYER AREA (Clean Solid Bottom Hand Dock) ============ */
 #player-area {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: 0.55rem 1rem;
+  justify-content: center;
+  width: 100%;
+  padding: 1.05rem 1rem 0.55rem;
   margin: 0;
-  background: rgba(11, 29, 17, 0.78);
-  border: 0.0625rem solid rgba(212, 175, 55, 0.34);
+  background: var(--dock-bg);
+  border: var(--dock-border-w) solid var(--dock-border);
   border-radius: var(--radius-group);
   box-shadow:
     0 6px 20px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 240, 190, 0.07);
+    inset 0 1px 0 rgba(255, 240, 190, 0.06);
   flex-shrink: 0;
   position: relative;
   z-index: 10;
@@ -2278,15 +2404,10 @@ body.theme-retro .black-suit { color: #1a0e05; }
   transition: box-shadow var(--dur-med) var(--ease-ios), border-color var(--dur-fast) ease;
 }
 body.theme-minimal #player-area {
-  background: #ffffff;
-  border-color: #dcdcd8;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 body.theme-retro #player-area {
   border-radius: 0;
-  border-width: 0.125rem;
-  border-color: #8b3a1f;
-  background: #ecd7a1;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
 }
 #player-area.active {
@@ -2301,74 +2422,17 @@ body.theme-minimal #player-area.active {
     0 4px 16px rgba(0, 0, 0, 0.08);
 }
 body.theme-retro #player-area.active {
+  border-color: #8b3a1f;
   box-shadow:
     0 0 0 0.125rem #8b3a1f,
     3px 3px 0 rgba(0, 0, 0, 0.22);
-}
-
-#player-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 10.25rem;
-  align-items: stretch;
-  flex-shrink: 0;
-}
-
-.player-spacer {
-  min-width: 8.5rem;
-  flex-shrink: 0;
-}
-
-#player-count, #player-upcoming {
-  font-family: var(--heading-font);
-  font-size: 1.75rem;
-  line-height: 1.05;
-  font-weight: bold;
-  color: var(--accent);
-  letter-spacing: 0.05rem;
-  padding: 0.35rem 0.75rem;
-  background: rgba(212, 175, 55, 0.12);
-  border: 0.0625rem solid rgba(212, 175, 55, 0.28);
-  border-radius: var(--radius-control);
-  display: block;
-  width: 10.25rem;
-  text-align: center;
-}
-body.theme-minimal #player-count,
-body.theme-minimal #player-upcoming {
-  background: #f3f3f0;
-  border-color: #e2e2dd;
-}
-body.theme-retro #player-count,
-body.theme-retro #player-upcoming {
-  border-radius: 0;
-  border: 0.125rem solid var(--accent);
-  background: #e8c98a;
-}
-#player-count .label, #player-upcoming .label {
-  display: block;
-  font-family: inherit;
-  font-size: 0.6rem;
-  letter-spacing: 0.11rem;
-  opacity: 0.75;
-  font-weight: 600;
-  margin-bottom: 0.15rem;
-}
-#player-upcoming {
-  padding-top: 0.3rem;
-  padding-bottom: 0.3rem;
-}
-#player-upcoming-val {
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 #player-hand {
   display: flex;
   gap: 0;
   justify-content: center;
+  width: 100%;
   flex: 1;
   flex-wrap: nowrap;
   min-width: 0;
@@ -2826,19 +2890,19 @@ body.theme-retro #toast { border-radius: 0; }
     --card-w-mid: 5.4rem;
     --card-h-mid: 7.56rem;
   }
-  #game-screen { padding-bottom: 3.75rem; overflow-y: auto; }
+  #game-screen { padding-bottom: 0.75rem; overflow-y: auto; }
   #control-bar { min-height: 4.25rem; margin-bottom: 0.65rem; }
-  #player-area { flex-direction: column; gap: var(--space-sm); padding: 0.5rem; }
-  #player-info {
-    flex-direction: row;
-    min-width: 0;
-    width: 100%;
-    justify-content: space-between;
+  #player-tab {
+    gap: 0.5rem;
+    padding: 0.28rem 0.68rem 0.32rem;
+    max-width: calc(100% - 0.5rem);
   }
-  #player-count, #player-upcoming { width: auto; flex: 1; font-size: 1.25rem; }
-  #player-upcoming-val { font-size: 0.85rem; }
-  .player-spacer { display: none; }
-  #player-hand { width: 100%; margin-top: 0.45rem; }
+  .tab-label { font-size: 0.56rem; letter-spacing: 0.06rem; }
+  .rank-chip { padding: 0.14rem 0.4rem; font-size: 0.66rem; }
+  #player-count-val { font-size: 0.92rem; }
+  .tab-unit { font-size: 0.64rem; }
+  #player-area { padding: 1.05rem 0.55rem 0.5rem; }
+  #player-hand { width: 100%; }
   .deck-option { flex-direction: column; align-items: flex-start; }
   .deck-sample { width: 4.75rem; height: 6.65rem; }
 }
@@ -3379,10 +3443,6 @@ button.action.danger:not(:disabled):active {
   padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
   padding-left: max(var(--space-md), env(safe-area-inset-left));
 }
-#rules-btn {
-  bottom: max(0.95rem, env(safe-area-inset-bottom));
-  right: max(1rem, env(safe-area-inset-right));
-}
 
 /* Disable sticky hover visual shifts on touch-only devices */
 @media (hover: none) and (pointer: coarse) {
@@ -3399,16 +3459,6 @@ button.action.danger:not(:disabled):active {
   button.action.ghost:hover:not(:disabled),
   .overlay-actions button.secondary:hover {
     background: transparent;
-  }
-  #rules-btn:hover {
-    transform: none;
-  }
-}
-
-/* Keep crisp hover feedback strictly on fine-pointer desktop devices */
-@media (hover: hover) and (pointer: fine) {
-  #rules-btn:hover {
-    transform: translateY(-0.125rem);
   }
 }
 

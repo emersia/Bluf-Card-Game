@@ -143,6 +143,7 @@
           <span id="game-profile-name">Player 1</span>
         </button>
         <button type="button" class="action ghost hud-btn" id="game-leaderboard-btn">RANKS</button>
+        <button type="button" class="action ghost hud-btn" id="rules-btn">RULES</button>
         <button type="button" class="action ghost hud-btn" id="quit-btn">GAME SETUP</button>
       </div>
     </div>
@@ -167,19 +168,21 @@
     <div id="status-line">&nbsp;</div>
     <div id="control-bar"></div>
 
-    <div id="player-area">
-      <div id="player-info">
-        <div id="player-upcoming">
-          <span class="label">YOUR NEXT RANKS</span>
-          <span id="player-upcoming-val">&mdash;</span>
+    <div id="player-dock">
+      <div id="player-tab">
+        <div id="player-upcoming" class="tab-section">
+          <span class="tab-label">NEXT RANKS</span>
+          <span id="player-upcoming-val" class="rank-chips">&mdash;</span>
         </div>
-        <div id="player-count">
-          <span class="label">CARDS IN HAND</span>
+        <span class="tab-divider" aria-hidden="true"></span>
+        <div id="player-count" class="tab-section">
           <span id="player-count-val">&mdash;</span>
+          <span class="tab-unit" id="player-count-unit">cards</span>
         </div>
       </div>
-      <div id="player-hand"></div>
-      <div class="player-spacer"></div>
+      <div id="player-area">
+        <div id="player-hand"></div>
+      </div>
     </div>
   </div>
 
@@ -199,7 +202,6 @@
   </div>
 
   <!-- ============ RULES ============ -->
-  <button id="rules-btn" type="button">RULES</button>
   <div id="rules-modal" class="overlay" hidden>
     <div class="overlay-panel" id="rules-panel">
       <h2>How to Play Bullshit</h2>
